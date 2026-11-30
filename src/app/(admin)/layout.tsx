@@ -70,8 +70,8 @@ export default function DashboardLayout({
                 <LicenseIndicator />
                 <MailboxSelector />
               </header>
-              <main id="main-content" tabIndex={-1} className={clsx("focus:outline-none min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-tl-3xl px-4 py-5 max-md:rounded-t-3xl md:px-6 md:py-10 lg:px-12", overview ? "max-md:bg-canvas max-md:pb-8" : "page-flush max-md:bg-surface max-md:pb-24", mobileTitle && !overview && "max-md:[&_h1]:sr-only")}>
-                <div className="w-full max-w-3xl">{children}</div>
+              <main id="main-content" tabIndex={-1} className={clsx("focus:outline-none min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-tl-3xl px-4 py-5 max-md:rounded-t-3xl md:px-6 md:py-10 lg:px-12", overview ? "max-md:bg-canvas max-md:pb-8 md:pt-16" : "page-flush max-md:bg-surface max-md:pb-24", mobileTitle && !overview && "max-md:[&_h1]:sr-only")}>
+                <div className={clsx("w-full", overview ? "mx-auto max-w-6xl" : "max-w-3xl")}>{children}</div>
               </main>
             </div>
             <FloatingComposer />

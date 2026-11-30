@@ -2,6 +2,7 @@
 
 import { mobilePrimaryActionClass } from "@/components/page-header-utils";
 import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Input, Label, Select } from "@/design-system";
@@ -28,6 +29,8 @@ async function fetchAccounts(): Promise<AccountResponse> {
 
 export default function AccountsPage() {
 	const { t } = useLanguage();
+	const router = useRouter();
+	const search = useSearchParams();
 	const currentUser = useCurrentUser();
 	const canManage = !!currentUser && (currentUser.isPrimaryAdmin || currentUser.canManageUsers);
 	const canChooseRole = !!currentUser?.isPrimaryAdmin;
@@ -41,13 +44,15 @@ export default function AccountsPage() {
 	const [aliases, setAliases] = useState<AccountAliasDraft[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [saving, setSaving] = useState(false);
-	const [createOpen, setCreateOpen] = useState(false);
 	const [message, setMessage] = useState<string | null>(null);
 	const [seats, setSeats] = useState<AccountResponse["seats"] | null>(null);
 	const [teamRequired, setTeamRequired] = useState(false);
 	const [selected, setSelected] = useState<Set<string>>(new Set());
 	const [deleteOpen, setDeleteOpen] = useState(false);
 	const [restoringId, setRestoringId] = useState<string | null>(null);
+	const seatsFull = !!seats && seats.limit !== null && seats.used >= seats.limit;
+	const canCreate = canManage && !teamRequired && !seatsFull && !loading;
+	const createOpen = canCreate && search.get("create") === "1";
 	const fullAddress = parseAddress(username);
 	const localPart = fullAddress?.local ?? username.trim();
 	const addressDomainId = fullAddress
@@ -58,6 +63,18 @@ export default function AccountsPage() {
 		const data = await fetchAccounts();
 		setAccounts(data.accounts ?? []);
 		setSeats(data.seats ?? null);
+	}
+
+	function setCreateOpen(open: boolean) {
+		const params = new URLSearchParams(search);
+		if (open) {
+			setMessage(null);
+			params.set("create", "1");
+		} else {
+			params.delete("create");
+		}
+		const query = params.toString();
+		router.replace(query ? `/accounts?${query}` : "/accounts", { scroll: false });
 	}
 
 	useEffect(() => {
@@ -133,10 +150,8 @@ export default function AccountsPage() {
 		}
 	}
 
-	const seatsFull = !!seats && seats.limit !== null && seats.used >= seats.limit;
-
 	return <div className="space-y-6">
-		<div className="flex items-center justify-between gap-4"><div><h1 className="text-2xl md:text-3xl font-medium text-neutral-900">{t("accounts.title")}</h1><p className="mt-2 text-sm text-neutral-500">{t("accounts.description")}</p>{seats && seats.limit !== null && <p className={`mt-1 text-sm ${seatsFull ? "text-amber-700" : "text-neutral-500"}`}>{t("accounts.seatsUsed", { used: seats.used, limit: seats.limit })}{seatsFull ? ` ${t("accounts.seatsFull")}` : ""}</p>}</div>{!teamRequired && canManage && <Button disabled={seatsFull} className={mobilePrimaryActionClass} onClick={() => { setMessage(null); setCreateOpen(true); }}><Plus className="h-4 w-4" />{t("accounts.new")}</Button>}</div>
+		<div className="flex items-center justify-between gap-4"><div><h1 className="text-2xl md:text-3xl font-medium text-neutral-900">{t("accounts.title")}</h1><p className="mt-2 text-sm text-neutral-500">{t("accounts.description")}</p>{seats && seats.limit !== null && <p className={`mt-1 text-sm ${seatsFull ? "text-amber-700" : "text-neutral-500"}`}>{t("accounts.seatsUsed", { used: seats.used, limit: seats.limit })}{seatsFull ? ` ${t("accounts.seatsFull")}` : ""}</p>}</div>{!teamRequired && canManage && <Button disabled={!canCreate} className={mobilePrimaryActionClass} onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4" />{t("accounts.new")}</Button>}</div>
 		{message && !createOpen && <p role="alert" className="text-sm text-red-600">{message}</p>}
 		<div className="relative">{teamRequired && <LicenseRequiredOverlay required="Pro or Team"><div className="min-h-48 rounded-3xl bg-white" /></LicenseRequiredOverlay>}
 			<AccountsTable accounts={accounts} currentUserId={currentUser?.id} isPrimaryAdmin={!!currentUser?.isPrimaryAdmin} loading={loading} selected={selected} onSelectedChange={setSelected} onDeleteSelected={() => setDeleteOpen(true)} onRestore={restoreAccount} restoringId={restoringId} />

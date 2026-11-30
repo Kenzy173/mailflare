@@ -5,6 +5,8 @@ export type MailboxSelectorUser = {
 	email: string;
 	name: string;
 	role: "admin" | "user";
+	isPrimaryAdmin?: boolean;
+	canManageUsers?: boolean;
 	hasAvatar: boolean;
 	calendarEnabled: boolean;
 	driveEnabled: boolean;

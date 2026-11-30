@@ -3,10 +3,11 @@ import { alertDialog, confirmDestructive } from "@/components/ui/confirm-dialog"
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, ChevronDown, Info, LogOut, ShieldCheck, UserPlus, UserRound, UsersRound } from "@/components/icons";
+import { Check, ChevronDown, Info, LogIn, LogOut, ShieldCheck, UserPlus, UserRound, UsersRound } from "@/components/icons";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useDismissible } from "@/components/use-dismissible";
 import { AppsMenu } from "@/components/apps-menu";
+import { useSelfHostedFeatures } from "@/components/providers";
 import { useLanguage } from "@/components/language-provider";
 import { useSelectedMailbox } from "@/components/mailbox-provider";
 import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
@@ -148,6 +149,8 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 	const router = useRouter();
 	const [open, setOpen] = useState(false);
 	const [user, setUser] = useState<MailboxSelectorUser | null>(initialUser ?? null);
+	const selfHostedFeatures = useSelfHostedFeatures();
+	const canCreateAccount = selfHostedFeatures && user?.role === "admin" && (user.isPrimaryAdmin || user.canManageUsers);
 	const [hasAvatar, setHasAvatar] = useState(!!initialUser?.hasAvatar);
 	const [avatarUrl, setAvatarUrl] = useState("/api/profile/avatar");
 	const [mailboxAvatarUrls, setMailboxAvatarUrls] = useState<Record<string, string>>({});
@@ -429,13 +432,19 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 								onClick={() => setOpen(false)}
 								className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-800 transition-colors hover:bg-blue-50 active:bg-blue-50"
 							>
-								<UserPlus size={18} className="text-neutral-600" />
+								<LogIn size={18} className="text-fg-secondary" aria-hidden="true" />
 								{t("account.addAnother")}
 							</Link>
 						</div>
 					</div>
 
 					<div className="mt-2 overflow-hidden rounded-[22px] bg-white">
+						{canCreateAccount && (
+							<Link href="/accounts?create=1" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-3 px-5 py-3 text-sm font-medium text-fg hover:bg-surface-muted focus-visible:outline-focus">
+								<UserPlus size={18} className="text-fg-secondary" aria-hidden="true" />
+								{t("accounts.new")}
+							</Link>
+						)}
 						{user?.role === "admin" && (
 							<Link
 								href="/admin"
