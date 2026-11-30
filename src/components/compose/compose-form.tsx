@@ -105,6 +105,7 @@ export function ComposeForm({
 
 	// Phones: slide the sheet away and let the page behind grow back before unmounting.
 	function dismiss() {
+		if (mode === "page") { router.push("/inbox"); return; }
 		if (!onClose) return;
 		if (!phoneSheet || closing) { onClose(); return; }
 		setClosing(true);
@@ -803,7 +804,7 @@ export function ComposeForm({
 				: modalMode
 				? cn("fixed left-1/2 top-1/2 z-50 flex h-[86vh] w-[min(860px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg bg-white shadow-2xl", sheetClass)
 				: cn("fixed bottom-0 right-8 z-40 flex h-[min(520px,calc(100vh-88px))] w-[min(560px,calc(100vw-32px))] flex-col overflow-hidden rounded-t-lg border border-neutral-200 bg-white shadow-2xl", sheetClass)
-			: "relative flex h-full min-h-[720px] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm";
+			: "relative flex min-h-96 w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm md:min-h-[720px]";
 
 	return (
 		<>
@@ -866,7 +867,7 @@ export function ComposeForm({
 						required
 						disabled={loadingDraft || senderOptions.length === 0}
 						className="h-8 px-0 py-1 text-sm shadow-none focus-visible:ring-0"
-						containerClassName="border-0 flex-1"
+						containerClassName="min-w-0 flex-1 border-0"
 					>
 						{senderOptions.length === 0 && <option value="">{t("compose.selectMailboxFirst")}</option>}
 						{senderOptions.map(({ mailbox, address }) => (

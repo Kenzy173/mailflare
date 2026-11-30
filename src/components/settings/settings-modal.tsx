@@ -48,11 +48,15 @@ export function SettingsModal() {
 
 	return (
 		<>
-			<Button type="button" variant="ghost" size="sm" onClick={() => router.push(getSettingsHref(pathname, search, "account"), { scroll: false })} aria-label={label} title={label} aria-haspopup="dialog" aria-expanded={open}>
+			<Button type="button" variant="ghost" size="sm" className="max-md:h-10 max-md:w-10 max-md:px-0" onClick={() => router.push(getSettingsHref(pathname, search, "account"), { scroll: false })} aria-label={label} title={label} aria-haspopup="dialog" aria-expanded={open}>
 				<Settings className="h-5 w-5" />
 			</Button>
 			<Dialog open={open} onOpenChange={(next) => { if (!next) router.replace(getSettingsHref(pathname, search, null), { scroll: false }); }}>
-				<DialogContent aria-describedby={undefined} className="flex h-5/6 w-11/12 max-w-5xl flex-col overflow-hidden bg-canvas p-0">
+				<DialogContent
+					aria-describedby={undefined}
+					className="flex flex-col overflow-hidden bg-canvas p-0 max-md:inset-0 max-md:h-dvh max-md:max-h-dvh max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:pt-[env(safe-area-inset-top)] max-md:pe-[env(safe-area-inset-right)] max-md:pb-[env(safe-area-inset-bottom)] max-md:ps-[env(safe-area-inset-left)] md:h-5/6 md:w-11/12 md:max-w-5xl"
+					closeClassName="max-md:top-[calc(env(safe-area-inset-top)+0.5rem)] max-md:right-[max(0.5rem,env(safe-area-inset-right))]"
+				>
 					<DialogTitle className="sr-only">{label}</DialogTitle>
 					<div className="flex min-h-0 flex-1 flex-col md:flex-row-reverse">
 						<SettingsNav section={section} getHref={(next) => getSettingsHref(pathname, search, next)} />

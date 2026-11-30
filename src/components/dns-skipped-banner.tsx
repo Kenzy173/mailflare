@@ -6,7 +6,7 @@ import { AlertTriangle } from "@/components/icons";
 import { authFetch } from "@/lib/auth/client";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { useLanguage } from "@/components/language-provider";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/design-system";
 
 type CheckedDomain = { id: string; hostname: string; dnsSkipped?: boolean; dnsReady?: boolean | null };
 
@@ -70,15 +70,19 @@ export function DnsSkippedBanner() {
 	}
 
 	return (
-		<div role="status" className="mx-2 mb-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
-			<AlertTriangle className="h-4 w-4 shrink-0" />
-			<p className="min-w-0 flex-1">{t("dnsSkipped.warning", { domains: domains.map((domain) => domain.hostname).join(", ") })}</p>
+		<div role="status" className="mx-2 mb-2 flex flex-col gap-2 rounded-2xl border border-warning-line bg-warning-tint px-3 py-2 text-sm text-fg-body md:flex-row md:items-center md:justify-between">
+			<div className="flex min-w-0 items-start gap-2">
+				<AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+				<p className="min-w-0 wrap-anywhere">{t("dnsSkipped.warning", { domains: domains.map((domain) => domain.hostname).join(", ") })}</p>
+			</div>
 			{canManage && (
-				<>
-					<Link href="/domains" className="font-semibold underline underline-offset-2">{t("dnsSkipped.review")}</Link>
+				<div className="flex shrink-0 flex-wrap items-center gap-2">
+					<Button asChild size="sm" variant="ghost" className="font-semibold underline underline-offset-2">
+						<Link href="/domains">{t("dnsSkipped.review")}</Link>
+					</Button>
 					<Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void update(true)}>{t("dnsSkipped.recheck")}</Button>
 					<Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void update(false)}>{t("dnsSkipped.markDone")}</Button>
-				</>
+				</div>
 			)}
 		</div>
 	);

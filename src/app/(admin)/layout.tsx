@@ -1,8 +1,6 @@
 "use client";
 
 import { SkipToContent } from "@/components/skip-to-content";
-import Link from "next/link";
-import { HelpCircle, Search } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { ComposeProvider } from "@/components/compose/compose-context";
@@ -66,12 +64,12 @@ export default function DashboardLayout({
               <SidebarResizeBoundary />
             </SidebarAside>
             <div className="flex min-h-0 min-w-0 flex-col">
-                            <MobileTopBar title={mobileTitle} />
-              <header className="fixed top-2 right-4 flex items-center gap-4 z-90">
+              <header className="z-90 flex h-16 shrink-0 items-center justify-end gap-2 pe-2 md:fixed md:end-4 md:top-2 md:h-auto md:gap-4 md:pe-0">
+                <MobileTopBar title={mobileTitle} />
                 <LicenseIndicator />
                 <MailboxSelector />
               </header>
-              <main id="main-content" tabIndex={-1} className={clsx("focus:outline-none page-flush min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-tl-3xl max-md:rounded-t-3xl max-md:bg-white max-md:pb-24 px-6 py-10 scrollbar-gutter-stable lg:px-12", mobileTitle && "max-md:[&_h1]:sr-only")}>
+              <main id="main-content" tabIndex={-1} className={clsx("focus:outline-none page-flush min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-tl-3xl px-4 py-5 max-md:rounded-t-3xl max-md:bg-surface max-md:pb-24 md:px-6 md:py-10 lg:px-12", mobileTitle && "max-md:[&_h1]:sr-only")}>
                 <div className="w-full max-w-3xl">{children}</div>
               </main>
             </div>

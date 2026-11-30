@@ -49,19 +49,22 @@ const getServerHeaderSlot = () => null;
 
 export default function CalendarPage() {
   const { t } = useLanguage();
+  const { minimal: sidebarMinimal, mobile } = useSidebar();
+  const minimal = sidebarMinimal || mobile;
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [eventsVersion, setEventsVersion] = useState(0);
   const [currentTime, setCurrentTime] = useState(() => Date.now());
   const [visibleDate, setVisibleDate] = useState(() => new Date());
   // Only a choice made in the view switcher is remembered; jumping into a day from the month grid is not.
-  const [view, setView] = useState<CalendarView>(() => {
+  const [preferredView, setView] = useState<CalendarView | null>(() => {
     try {
       const saved = window.localStorage.getItem("mailflare.calendar.view");
       if (saved === "month" || saved === "week" || saved === "day") return saved;
-    } catch { /* storage can be blocked; the default view is fine */ }
-    return "week";
+    } catch { /* storage can be blocked; the device default is fine */ }
+    return null;
   });
+  const view = preferredView ?? (mobile ? "day" : "week");
   const [pendingInvite, setPendingInvite] = useState<CalendarEvent | null>(null);
   function chooseView(next: CalendarView) {
     setView(next);
@@ -127,8 +130,6 @@ export default function CalendarPage() {
   const router = useRouter();
   const eventFromUrl = useSearchParams().get("event");
   const { selectedMailbox } = useSelectedMailbox();
-  const { minimal: sidebarMinimal, mobile } = useSidebar();
-  const minimal = sidebarMinimal || mobile;
 
   const now = new Date(currentTime);
   const todayTime = startOfDay(now).getTime();
@@ -475,20 +476,19 @@ export default function CalendarPage() {
       <h1 className="sr-only">{t("account.calendar")}</h1>
       {loading && <RouteLoadingBarPortal />}
       {headerTarget && createPortal(
-        <div className="flex min-w-0 flex-1 items-center justify-between gap-3 ">
-          <div className="flex shrink-0 items-center gap-2">
-          <div ref={monthPickerRef} className="relative shrink-0">
-            <button type="button" onClick={(event) => {
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-1 md:gap-3">
+          <div ref={monthPickerRef} className="relative min-w-0">
+            <Button type="button" size="icon" variant="ghost" onClick={(event) => {
               const rect = event.currentTarget.getBoundingClientRect();
               setMonthPickerPos({ top: rect.bottom + 12, left: Math.max(12, Math.min(rect.left, window.innerWidth - 460)) });
               setPickerMonth(startOfMonth(visibleDate));
               setMonthPickerOpen((open) => !open);
-            }} className="flex items-center gap-2 whitespace-nowrap text-sm font-medium text-neutral-700" aria-haspopup="dialog" aria-expanded={monthPickerOpen}>
-              {formatUserDate(visibleDate, { month: "long", year: "numeric" })}
-              <ChevronDown className="h-5 w-5 text-neutral-500" />
-            </button>
+            }} className="h-10 max-w-full justify-start gap-1 text-fg-secondary md:gap-2" aria-haspopup="dialog" aria-expanded={monthPickerOpen}>
+              <span className="min-w-0 truncate">{formatUserDate(visibleDate, { month: "long", year: "numeric" })}</span>
+              <ChevronDown className="h-5 w-5 shrink-0 text-fg-muted" />
+            </Button>
             {monthPickerOpen && monthPickerPos && createPortal(
-              <div ref={monthPickerPopupRef} role="dialog" aria-label={t("calendar.chooseDate")} style={monthPickerPos} className="fixed z-50 w-[448px] max-w-[calc(100vw-24px)] rounded-2xl bg-[#f7f9fc] p-5 shadow-xl ring-1 ring-neutral-200/70">
+              <div ref={monthPickerPopupRef} role="dialog" aria-label={t("calendar.chooseDate")} style={{ ...monthPickerPos, maxHeight: `calc(100dvh - ${monthPickerPos.top}px - max(0.75rem, env(safe-area-inset-bottom)))` }} className="fixed z-50 w-md max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain rounded-2xl bg-canvas p-3 shadow-xl ring-1 ring-line md:p-5">
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <h2 className="text-xl font-semibold text-neutral-900">
                     {formatUserDate(pickerMonth, { month: "long", year: "numeric" })}
@@ -513,7 +513,7 @@ export default function CalendarPage() {
                     return (
                       <button key={dateKey(day)} type="button" aria-label={formatUserDate(day, { weekday: "long", month: "long", day: "numeric", year: "numeric" })} aria-pressed={selected}
                         onClick={() => { setVisibleDate(day); setMonthPickerOpen(false); }}
-                        className={clsx("mx-auto my-0.5 flex h-11 w-11 items-center justify-center rounded-full text-base font-medium hover:bg-neutral-200/80",
+                        className={clsx("mx-auto my-0.5 flex h-11 w-full max-w-11 items-center justify-center rounded-full text-base font-medium hover:bg-neutral-200/80",
                           selected ? "bg-blue-600 text-white hover:bg-blue-600" : isToday ? "bg-neutral-200 text-neutral-900" : outsideMonth ? "text-neutral-500" : "text-neutral-900")}>
                         {formatUserDate(day, { day: "numeric" })}
                       </button>
@@ -524,16 +524,15 @@ export default function CalendarPage() {
               document.body,
             )}
           </div>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1 md:gap-1.5">
             <button type="button" aria-label={t(`calendar.previousView.${view}`)} onClick={() => setVisibleDate(view === "month" ? addMonths(visibleDate, -1) : addDays(visibleDate, view === "week" ? -7 : -1))} className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-neutral-600 hover:bg-neutral-50"><ChevronLeft className="h-5 w-5" /></button>
             <button type="button" aria-label={t(`calendar.nextView.${view}`)} onClick={() => setVisibleDate(view === "month" ? addMonths(visibleDate, 1) : addDays(visibleDate, view === "week" ? 7 : 1))} className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-neutral-600 hover:bg-neutral-50"><ChevronRight className="h-5 w-5" /></button>
             <button type="button" onClick={() => setVisibleDate(new Date())} className="h-10 rounded-full max-md:hidden bg-white px-4 text-sm font-medium text-neutral-700 hover:bg-neutral-50">{t("calendar.today")}</button>
             <div className="ml-1 flex items-center max-md:ml-0">
-              <Button disabled={pendingAction !== null} onClick={() => openNewEvent()} className={clsx("h-10 rounded-l-full rounded-r-none bg-blue-600 pl-4 pr-3 text-white hover:bg-blue-500")}><Plus className="h-5 w-5" />{t("calendar.newEvent")}</Button>
+              <Button disabled={pendingAction !== null} onClick={() => openNewEvent()} className="h-10 rounded-s-full rounded-e-none bg-primary px-3 text-on-fill hover:bg-primary-hover md:ps-4"><Plus className="h-5 w-5" /><span className="max-md:sr-only">{t("calendar.newEvent")}</span></Button>
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild>
-                  <button type="button" aria-label={t("calendar.options")} className="flex h-10 w-9 items-center justify-center rounded-l-none rounded-r-full border-l border-white/40 bg-blue-600 text-white hover:bg-blue-500"><ChevronDown className="h-5 w-5" /></button>
+                  <Button size="icon" type="button" aria-label={t("calendar.options")} className="h-10 w-10 rounded-s-none rounded-e-full border-s border-on-fill/40 bg-primary text-on-fill hover:bg-primary-hover"><ChevronDown className="h-5 w-5" /></Button>
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Portal>
                   <DropdownMenu.Content align="end" sideOffset={4} className="z-[130] min-w-48 rounded-xl border border-neutral-200 bg-white p-1 text-sm shadow-xl">
@@ -558,7 +557,7 @@ export default function CalendarPage() {
             <MonthGrid month={visibleDate} today={today} events={events} currentTime={currentTime}
               onSelectDay={(day) => openNewEvent(day)} onOpenDay={(day) => { setVisibleDate(day); setView("day"); }} onEdit={onEditEvent} />
           ) : (
-          <div className={clsx("w-full", view === "week" ? "min-w-190" : "min-w-90")}>
+          <div className={clsx("w-full", view === "week" ? "min-w-190" : "md:min-w-90")}>
             <div className="sticky top-0 z-30 grid h-14 border-b border-neutral-200 bg-white" style={{ gridTemplateColumns: `64px repeat(${days.length}, minmax(0, 1fr))` }}>
               <div />
               {days.map((day) => (

@@ -394,7 +394,7 @@ export default function BackupsPage() {
           <DatabaseBackup className="h-5 w-5 text-neutral-500" />
           <h2 className="font-semibold text-neutral-900">{t("backups.history")}</h2>
         </div>
-        <div className="grid grid-cols-[1fr_110px_110px_170px_120px] gap-4 border-b border-neutral-100 bg-neutral-50 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+        <div className="hidden grid-cols-[minmax(0,1fr)_6rem_5rem_8rem_6rem] gap-3 border-b border-line-subtle bg-surface-subtle px-4 py-2 text-xs font-semibold uppercase tracking-wide text-fg-muted xl:grid">
           <span>{t("backups.col.file")}</span>
           <span>{t("backups.col.status")}</span>
           <span>{t("backups.col.size")}</span>
@@ -408,13 +408,13 @@ export default function BackupsPage() {
         {(backups.data?.backups ?? []).map((backup: BackupItem) => (
           <div
             key={backup.id}
-            className="grid grid-cols-[1fr_110px_110px_170px_120px] items-center gap-4 border-b border-neutral-100 px-4 py-3 last:border-b-0"
+            className="grid grid-cols-2 items-center gap-3 border-b border-line-subtle px-4 py-3 last:border-b-0 xl:grid-cols-[minmax(0,1fr)_6rem_5rem_8rem_6rem]"
           >
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-neutral-900">
+            <div className="col-span-2 min-w-0 xl:col-span-1">
+              <p className="wrap-anywhere text-sm font-medium text-fg xl:truncate">
                 {backup.filename ?? backup.id}
               </p>
-              <p className="truncate text-xs text-neutral-500">
+              <p className="wrap-anywhere text-xs text-fg-muted xl:truncate">
                 {backup.trigger === "manual" ? t("backups.manual") : t("backups.scheduled")}
                 {backup.error ? `: ${backup.error}` : ""}
               </p>
@@ -422,16 +422,20 @@ export default function BackupsPage() {
             <Badge variant="outline" className={getStatusClass(backup.status)}>
               {t(`backups.status.${backup.status}` as TranslationKey)}
             </Badge>
-            <span className="text-sm text-neutral-600">
+            <span className="text-sm text-fg-secondary">
+              <span className="me-1 text-xs text-fg-muted xl:sr-only">{t("backups.col.size")}</span>
               {formatBackupSize(backup.size)}
             </span>
-            <span className="text-sm text-neutral-600">
+            <span className="col-span-2 text-sm text-fg-secondary xl:col-span-1">
+              <span className="me-1 text-xs text-fg-muted xl:sr-only">{t("backups.col.created")}</span>
               {formatBackupDate(backup.createdAt)}
             </span>
-            <div className="flex gap-1">
+            <div className="col-span-2 flex justify-end gap-1 xl:col-span-1 xl:justify-start">
               <Button
                 size="sm"
                 variant="ghost"
+                className="max-md:h-10 max-md:w-10"
+                aria-label={t("backups.download")}
                 title={t("backups.download")}
                 disabled={backup.status !== "completed" || download.isPending}
                 onClick={() => download.mutate(backup)}
@@ -441,6 +445,8 @@ export default function BackupsPage() {
               <Button
                 size="sm"
                 variant="ghost"
+                className="max-md:h-10 max-md:w-10"
+                aria-label={t("backups.delete")}
                 title={t("backups.delete")}
                 disabled={
                   deleteBackup.isPending ||

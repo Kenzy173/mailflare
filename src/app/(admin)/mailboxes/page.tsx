@@ -147,11 +147,11 @@ export default function MailboxesPage() {
 
 	return (
 		<div className="space-y-6">
-			<div className={cn("flex items-center justify-end gap-4", headerClass)}>
+			<div className={cn("flex flex-wrap items-center justify-end gap-4", headerClass)}>
 				<h1 className={settingsModal ? "mr-auto text-xl font-semibold text-fg" : "mr-auto text-2xl md:text-3xl font-medium"}>{t("mailboxes.title")}</h1>
 				<Dialog open={createOpen} onOpenChange={setCreateOpen}>
 					<DialogTrigger asChild>
-						<Button className={mobilePrimaryActionClass}>
+						<Button className={settingsModal ? "max-md:w-full" : mobilePrimaryActionClass}>
 							<Plus className="h-4 w-4" />
 							{t("mailboxes.new")}
 						</Button>

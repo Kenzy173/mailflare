@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { Search } from "@/components/icons";
-import { Input } from "@/components/ui/input";
+import { Button, Input } from "@/design-system";
 import type { HeaderSearchProps } from "./header-search-types";
 
 // The header search shared by every layout. On phones it is an icon beside the menu button
@@ -18,25 +18,28 @@ export function HeaderSearch({ value, onChange, label, placeholder, onSubmit, tr
 	}, [expanded]);
 
 	return (
-		<div className={clsx("flex min-w-0 flex-1 items-center", mobileEnd && !expanded && "max-md:justify-end")}>
-			<button
+		<div className={clsx("flex min-w-0 flex-1 items-center", !expanded && "max-md:min-w-11", mobileEnd && !expanded && "max-md:justify-end")}>
+			<Button
 				type="button"
+				size="icon"
+				variant="ghost"
 				onClick={() => setExpanded(true)}
 				aria-label={label}
-				className={clsx("flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-neutral-200 md:hidden", value ? "bg-blue-100 text-blue-700" : "text-neutral-600", expanded && "hidden")}
+				className={clsx("flex h-11 w-11 shrink-0 items-center justify-center rounded-full md:hidden", value ? "bg-accent-tint text-accent-strong" : "text-fg-secondary", expanded && "hidden")}
 			>
 				<Search className="h-5 w-5" />
-			</button>
+			</Button>
 			<form
 				role="search"
 				onSubmit={(event) => { event.preventDefault(); onSubmit?.(); }}
-				className={clsx("h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-[#eaf1fb] px-4 text-neutral-600 focus-within:ring-2 focus-within:ring-blue-500/30 transition-all md:flex", expanded ? "flex max-md:fixed max-md:inset-x-2 max-md:top-2 max-md:z-[60] max-md:shadow-md" : "max-md:hidden")}
+				onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false); }}
+				onKeyDown={(event) => { if (event.key === "Escape" && expanded) setExpanded(false); }}
+				className={clsx("h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-accent-surface px-4 text-fg-secondary focus-within:ring-2 focus-within:ring-focus transition-all md:flex", expanded ? "flex max-md:fixed max-md:inset-x-2 max-md:top-[calc(env(safe-area-inset-top)+0.5rem)] max-md:z-[60] max-md:shadow-md" : "max-md:hidden")}
 			>
 				<Search className="h-5 w-5 shrink-0" />
 				<Input
 					ref={inputRef}
 					{...inputProps}
-					onBlur={() => setExpanded(false)}
 					value={value}
 					onChange={(event) => onChange(event.target.value)}
 					aria-label={label}

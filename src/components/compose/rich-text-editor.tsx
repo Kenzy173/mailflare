@@ -14,6 +14,7 @@ import {
 	Underline,
 } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
+import { Button, Input } from "@/design-system";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { EmailHtmlRenderer } from "@/components/messages/email-html-renderer";
@@ -212,7 +213,7 @@ export function RichTextEditor({
 					onPaste={onPaste}
 					onKeyDown={onKeyDown}
 					className={cn(
-						"email-body max-w-none px-4 py-3 text-sm text-neutral-900 outline-none",
+						"email-body max-w-none px-4 py-3 text-base text-fg outline-none md:text-sm",
 						"min-h-32 grow shrink-0 empty:before:pointer-events-none empty:before:text-neutral-400 empty:before:content-[attr(data-placeholder)]",
 						disabled && "cursor-not-allowed opacity-60",
 						editableClassName,
@@ -243,7 +244,7 @@ export function RichTextEditor({
 				style={{ gridTemplateRows: toolbarVisible ? "1fr" : "0fr" }}
 			>
 				<div className="min-h-0 overflow-hidden">
-					<div className={cn("relative flex items-center gap-0.5 max-md:gap-2 border-t border-neutral-100 px-4 py-3 max-md:border-t-0", toolbarClassName)}>
+					<div className={cn("relative flex items-center gap-0.5 border-t border-line-subtle px-4 py-3 max-md:flex-wrap max-md:gap-1 max-md:border-t-0 max-md:px-2", toolbarClassName)}>
 						{toolbarStart}
 						<div className="contents max-md:hidden">{formatButtons}</div>
 						{toolbarEnd}
@@ -251,9 +252,9 @@ export function RichTextEditor({
 				</div>
 				{linkOpen && toolbarVisible && (
 					<div
-						className="absolute bottom-full left-2 z-10 mb-1 flex items-center gap-2 rounded-lg border border-neutral-200 bg-white p-2 shadow-lg"
+						className="absolute bottom-full start-2 z-10 mb-1 flex items-center gap-2 rounded-lg border border-line bg-surface p-2 shadow-lg max-md:end-2"
 					>
-						<input
+						<Input
 							autoFocus
 							value={linkUrl}
 							onChange={(event) => setLinkUrl(event.target.value)}
@@ -266,11 +267,11 @@ export function RichTextEditor({
 							}}
 							placeholder="https://example.com"
 							aria-label={t("editor.insertLink")}
-							className="h-8 w-64 rounded-md border border-neutral-200 px-2 text-sm outline-none focus:border-blue-400"
+							className="min-w-0 flex-1 max-md:text-base md:h-8 md:w-64"
 						/>
-						<button type="button" onClick={applyLink} className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700">
+						<Button type="button" size="sm" onClick={applyLink} className="shrink-0 max-md:min-h-10">
 							{t("editor.apply")}
-						</button>
+						</Button>
 					</div>
 				)}
 			</div>

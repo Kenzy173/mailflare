@@ -7,6 +7,7 @@ import { Check, ChevronDown, LogOut, ShieldCheck, UserPlus, UserRound, UsersRoun
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useDismissible } from "@/components/use-dismissible";
 import { AppsMenu } from "@/components/apps-menu";
+import { SourceCodeLink } from "@/components/source-code-link";
 import { useLanguage } from "@/components/language-provider";
 import { useSelectedMailbox } from "@/components/mailbox-provider";
 import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
@@ -294,7 +295,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 	);
 
 	return (
-		<div className="flex items-center gap-1">
+		<div data-mailbox-selector className="flex shrink-0 items-center gap-1">
 		<AppsMenu user={user} />
 		<div ref={ref} className="relative">
 			{hydrated ? (
@@ -318,7 +319,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 			)}
 
 			{open && (
-				<div className="absolute right-0 top-14 w-[360px] overflow-hidden rounded-[28px] border border-neutral-200 bg-[#eef3fb] p-3 shadow-2xl shadow-neutral-900/20 max-h-[82vh] overflow-y-auto z-90">
+				<div className="absolute end-0 top-14 z-90 max-h-[82dvh] w-90 overflow-y-auto overscroll-contain rounded-3xl border border-line bg-canvas p-3 shadow-2xl max-md:fixed max-md:inset-x-2 max-md:top-[calc(env(safe-area-inset-top)+3.5rem)] max-md:max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-4rem)] max-md:w-auto">
 					<div className="rounded-[22px] bg-white px-2 py-2">
 						<Link
 							href="/inbox"
@@ -456,6 +457,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 							{t("account.signOut")}
 						</button>
 					</div>
+					<SourceCodeLink className="mt-1 flex min-h-10 items-center rounded-xl px-4 text-sm text-fg-secondary underline underline-offset-2 hover:bg-surface focus-visible:outline-focus md:hidden" />
 				</div>
 			)}
 		</div>

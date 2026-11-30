@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Select } from "@/design-system";
 import { useLanguage } from "@/components/language-provider";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { cn } from "@/lib/utils";
@@ -8,6 +10,7 @@ import { isActiveSettingsPath, settingsNavSections } from "./settings-nav-utils"
 
 export function SettingsNav({ section: activeSection, getHref }: { section: string; getHref: (section: string) => string }) {
 	const { t } = useLanguage();
+	const router = useRouter();
 	const user = useCurrentUser();
 	const canManageMailboxes = user?.canManageMailboxes === true;
 	const sections = settingsNavSections.map((section) => ({
@@ -16,7 +19,23 @@ export function SettingsNav({ section: activeSection, getHref }: { section: stri
 	}));
 
 	return (
-		<div className="flex shrink-0 gap-4 overflow-x-auto py-3 pl-4 pr-14 md:w-56 md:flex-col md:gap-7 md:overflow-y-auto md:px-4 md:pb-6 md:pt-14">
+		<>
+		<nav aria-label={t("account.settings")} className="shrink-0 ps-4 pe-16 py-2 md:hidden">
+			<Select
+				aria-label={t("account.settings")}
+				value={`/settings/${activeSection}`}
+				onChange={(event) => router.replace(getHref(event.target.value.replace("/settings/", "")), { scroll: false })}
+				containerClassName="w-full"
+				className="h-11 text-base"
+			>
+				{sections.map((section) => (
+					<optgroup key={section.labelKey} label={t(section.labelKey)}>
+						{section.items.map((item) => <option key={item.href} value={item.href}>{t(item.labelKey)}</option>)}
+					</optgroup>
+				))}
+			</Select>
+		</nav>
+		<div className="hidden w-56 shrink-0 flex-col gap-7 overflow-y-auto px-4 pb-6 pt-14 md:flex">
 			{sections.map((section) => (
 				<div key={section.labelKey} className="shrink-0 md:space-y-3">
 					<h2 className="hidden px-4 text-xs font-semibold uppercase tracking-wide text-fg-muted md:block">
@@ -47,5 +66,6 @@ export function SettingsNav({ section: activeSection, getHref }: { section: stri
 				</div>
 			))}
 		</div>
+		</>
 	);
 }

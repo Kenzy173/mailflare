@@ -2,7 +2,6 @@
 
 import { cn } from "@/lib/utils";
 import { useSettingsHeaderClass } from "@/components/settings/settings-heading";
-import { mobilePrimaryActionAboveNavClass } from "@/components/page-header-utils";
 import { confirmDestructive } from "@/components/ui/confirm-dialog";
 import { useEffect, useState } from "react";
 import { Copy, KeyRound, Plus, Trash2 } from "@/components/icons";
@@ -94,10 +93,10 @@ export function ApiKeysSettings() {
 	}
 
 	return <div className="space-y-6">
-		<div className={cn("flex items-center justify-between gap-4", headerClass)}>
+		<div className={cn("flex flex-wrap items-center justify-between gap-3 md:gap-4", headerClass)}>
 			<h2 className="text-xl font-semibold text-fg">{t("apiKeys.title")}</h2>
 		<Dialog open={createOpen} onOpenChange={(open) => { if (busy) return; setCreateOpen(open); setError(null); if (open && mailboxIds.length === 0) setMailboxIds([selectedMailbox?.id ?? mailboxes[0]?.id].filter((id): id is string => !!id)); if (!open) { setNewKey(null); setCopied(false); } }}>
-			<DialogTrigger asChild><Button type="button" className={mobilePrimaryActionAboveNavClass}><Plus className="h-4 w-4" />{t("apiKeys.new")}</Button></DialogTrigger>
+			<DialogTrigger asChild><Button type="button" className="max-md:w-full"><Plus className="h-4 w-4" />{t("apiKeys.new")}</Button></DialogTrigger>
 			<DialogContent className="max-h-[calc(100vh-4rem)] overflow-y-auto">
 				<DialogHeader><DialogTitle>{newKey ? t("apiKeys.createdTitle") : t("apiKeys.createTitle")}</DialogTitle><DialogDescription>{newKey ? t("apiKeys.copyNow") : t("apiKeys.nameAndAccess")}</DialogDescription></DialogHeader>
 		{!newKey && <form onSubmit={submit} className="space-y-4">

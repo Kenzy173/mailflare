@@ -7,12 +7,11 @@ import { getRequestLocale, loadServerMessages } from "@/lib/i18n/server";
 import { sidebarBootstrapScript } from "@/components/sidebar-state-utils";
 import { themeBootstrapScript } from "@/components/theme-utils";
 import { zLayer } from "@/design-system";
+import { SourceCodeLink } from "@/components/source-code-link";
 import { getEnv } from "@/lib/cloudflare";
 import { selfHostedFeaturesEnabled } from "@/lib/licenses/service";
 import { getHomeBranding } from "./home-server-utils";
 import "./globals.css";
-
-const sourceUrl = process.env.NEXT_PUBLIC_MAILFLARE_SOURCE_URL || "https://github.com/Kenzy173/mailflare/tree/self-hosted";
 
 const geistSans = Geist({
 	variable: "--font-geist-sans",
@@ -78,9 +77,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 				<LanguageProvider initialLocale={locale} initialMessages={messages}>
 					<Providers initialBranding={branding} selfHostedFeatures={selfHostedFeatures}>{children}</Providers>
 				</LanguageProvider>
-				<a href={sourceUrl} className={`${zLayer.menu} fixed bottom-2 end-2 rounded-md border border-line bg-surface px-2 py-1 text-xs text-fg-secondary underline underline-offset-2 focus-visible:outline-focus`}>
-					Source code
-				</a>
+				<footer className={`source-code-footer ${zLayer.menu} bg-surface text-fg-secondary max-md:px-4 max-md:pb-[env(safe-area-inset-bottom)] md:fixed md:bottom-2 md:end-2 md:rounded-md md:border md:border-line`}>
+					<SourceCodeLink className="inline-flex items-center text-xs underline underline-offset-2 focus-visible:outline-focus max-md:min-h-10 md:px-2 md:py-1" />
+				</footer>
 			</body>
 		</html>
 	);
