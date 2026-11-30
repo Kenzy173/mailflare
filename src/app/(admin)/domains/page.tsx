@@ -1,6 +1,6 @@
 "use client";
 
-import { mobilePrimaryActionClass } from "@/components/page-header-utils";
+import { PageHeader } from "@/design-system";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Toaster } from "react-hot-toast";
@@ -378,163 +378,163 @@ export default function DomainsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-medium">{t("domains.title")}</h1>
-          <p className="mt-1 text-sm text-neutral-500">
-            {platform.runtime === "vercel" && !managesDns
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <PageHeader
+          title={t("domains.title")}
+          description={
+            platform.runtime === "vercel" && !managesDns
               ? t("domains.addDescriptionServer")
               : managesDns
                 ? t("domains.descriptionManaged")
-                : t("domains.descriptionManual")}
-          </p>
-        </div>
-        <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-          <DialogTrigger asChild>
-            <Button className={mobilePrimaryActionClass}>
-              <Plus className="h-4 w-4" />
-              {t("domains.new")}
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{t("domains.addTitle")}</DialogTitle>
-              <DialogDescription>
-                {managesDns ? t("domains.addDescription") : t("domains.addDescriptionServer")}
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="hostname">{t("domains.hostname")}</Label>
-                <Input
-                  id="hostname"
-                  value={hostname}
-                  onChange={(e) => {
-                    setHostname(e.target.value);
-                    if (domainCheck?.hostname !== e.target.value.toLowerCase().trim()) {
-                      setDomainCheck(null);
-                    }
-                  }}
-                  onBlur={() => void inspectDomain()}
-                  placeholder="example.com"
-                />
-              </div>
-              <div className="flex items-center justify-between gap-4 rounded-xl bg-neutral-50 px-4 py-3">
-                <div>
-                  <Label htmlFor="skip-dns">{t("setup.skipDns")}</Label>
-                  <p className="mt-1 text-xs leading-5 text-neutral-500">
-                    {skipDns ? t("setup.skipDnsOn") : t("setup.skipDnsHint")}
-                  </p>
-                </div>
-                <Switch
-                  id="skip-dns"
-                  checked={skipDns}
-                  onCheckedChange={(checked) => {
-                    setSkipDns(checked);
-                    setDomainCheckError(null);
-                  }}
-                />
-              </div>
-              {!skipDns && (
-                <>
-              <div className="flex items-center justify-between gap-4 rounded-xl bg-neutral-50 px-4 py-3">
-                <div>
-                  <Label htmlFor="receiving-provider">{t("domains.receiveWith")}</Label>
-                  <p className="mt-1 text-xs leading-5 text-neutral-500">
-                    {receivingChoice === "cloudflare"
-                      ? t(defaultReceivingHint(platform))
-                      : receivingChoice === "none"
-                        ? t("domains.receiveHintNone")
-                        : t("domains.providerHintLater")}
-                  </p>
-                </div>
-                <Select
-                  id="receiving-provider"
-                  value={receivingChoice}
-                  onChange={(e) => setReceivingProvider(e.target.value as ReceivingProvider)}
-                  containerClassName="h-9 shrink-0 rounded-md bg-white px-0"
-                  className="px-3 text-sm"
-                >
-                  {canReceiveByDefault(platform) && (
-                    <option value="cloudflare">{platform.runtime === "cloudflare" ? t("domains.cloudflareRouting") : t(defaultReceivingCopy(platform).titleKey)}</option>
-                  )}
-                  <option value="resend">Resend</option>
-                  <option value="ses">Amazon SES</option>
-                  <option value="none">{t("domains.notSelected")}</option>
-                </Select>
-              </div>
-              <div className="flex items-center justify-between gap-4 rounded-xl bg-neutral-50 px-4 py-3">
-                <div>
-                  <Label htmlFor="sending-provider">{t("domains.sendWith")}</Label>
-                  <p className="mt-1 text-xs leading-5 text-neutral-500">
-                    {domainChecking
-                      ? t("setup.checkingCloudflare")
-                      : sendingChoice === "cloudflare"
-                        ? t(defaultSendingHint(platform))
-                        : sendingChoice === "none"
-                          ? t("domains.sendHintNone")
-                          : t("domains.providerHintLater")}
-                  </p>
-                </div>
-                {domainChecking && <LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-neutral-500" />}
-                <Select
-                  id="sending-provider"
-                  value={sendingChoice}
-                  onChange={(e) => setSendingProvider(e.target.value as SendingProvider)}
-                  containerClassName="h-9 shrink-0 rounded-md bg-white px-0"
-                  className="px-3 text-sm"
-                >
-                  {canSendByDefault(platform) && (
-                    <option value="cloudflare">{sendsThroughCloudflare(platform) ? t("domains.cloudflareSending") : t(defaultSendingCopy(platform).titleKey)}</option>
-                  )}
-                  <option value="resend">Resend</option>
-                  <option value="ses">Amazon SES</option>
-                  <option value="none">{t("domains.notSelected")}</option>
-                </Select>
-              </div>
-                </>
-              )}
-              {managesDns && domainCheck && !skipDns && (
-                <div className="flex items-center gap-3 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-700">
-                  <CheckCircle2 className="h-4 w-4" />
-                  {t("setup.domainFound", { zone: domainCheck.zone.name })}
-                </div>
-              )}
-              {domainCheckError && (
-                <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-                  {domainCheckError}
-                </p>
-              )}
-              {create.isError && (
-                <div className="space-y-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-                  <p>{(create.error as Error).message}</p>
-                  {managesDns && !isMxConflictError(create.error) && (
-                    <div className="space-y-2">
-                      <p className="font-medium">
-                        {t("domains.tokenPermissions")}
-                      </p>
-                      <ul className="list-disc space-y-1 pl-5">
-                        <li>
-                          {t("domains.tokenAccounts")}
-                        </li>
-                        <li>
-                          {t("domains.tokenZones")}
-                        </li>
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              )}
-              <Button
-                onClick={() => create.mutate()}
-                disabled={!hostname || domainChecking || create.isPending}
-              >
-                {create.isPending ? t("onboarding.adding") : t("domains.addTitle")}
+                : t("domains.descriptionManual")
+          }
+          actions={
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="h-4 w-4" />
+                {t("domains.new")}
               </Button>
+            </DialogTrigger>
+          }
+        />
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("domains.addTitle")}</DialogTitle>
+            <DialogDescription>
+              {managesDns ? t("domains.addDescription") : t("domains.addDescriptionServer")}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="hostname">{t("domains.hostname")}</Label>
+              <Input
+                id="hostname"
+                value={hostname}
+                onChange={(e) => {
+                  setHostname(e.target.value);
+                  if (domainCheck?.hostname !== e.target.value.toLowerCase().trim()) {
+                    setDomainCheck(null);
+                  }
+                }}
+                onBlur={() => void inspectDomain()}
+                placeholder="example.com"
+              />
             </div>
-          </DialogContent>
-        </Dialog>
-      </div>
+            <div className="flex items-center justify-between gap-4 rounded-xl bg-neutral-50 px-4 py-3">
+              <div>
+                <Label htmlFor="skip-dns">{t("setup.skipDns")}</Label>
+                <p className="mt-1 text-xs leading-5 text-neutral-500">
+                  {skipDns ? t("setup.skipDnsOn") : t("setup.skipDnsHint")}
+                </p>
+              </div>
+              <Switch
+                id="skip-dns"
+                checked={skipDns}
+                onCheckedChange={(checked) => {
+                  setSkipDns(checked);
+                  setDomainCheckError(null);
+                }}
+              />
+            </div>
+            {!skipDns && (
+              <>
+            <div className="flex items-center justify-between gap-4 rounded-xl bg-neutral-50 px-4 py-3">
+              <div>
+                <Label htmlFor="receiving-provider">{t("domains.receiveWith")}</Label>
+                <p className="mt-1 text-xs leading-5 text-neutral-500">
+                  {receivingChoice === "cloudflare"
+                    ? t(defaultReceivingHint(platform))
+                    : receivingChoice === "none"
+                      ? t("domains.receiveHintNone")
+                      : t("domains.providerHintLater")}
+                </p>
+              </div>
+              <Select
+                id="receiving-provider"
+                value={receivingChoice}
+                onChange={(e) => setReceivingProvider(e.target.value as ReceivingProvider)}
+                containerClassName="h-9 shrink-0 rounded-md bg-white px-0"
+                className="px-3 text-sm"
+              >
+                {canReceiveByDefault(platform) && (
+                  <option value="cloudflare">{platform.runtime === "cloudflare" ? t("domains.cloudflareRouting") : t(defaultReceivingCopy(platform).titleKey)}</option>
+                )}
+                <option value="resend">Resend</option>
+                <option value="ses">Amazon SES</option>
+                <option value="none">{t("domains.notSelected")}</option>
+              </Select>
+            </div>
+            <div className="flex items-center justify-between gap-4 rounded-xl bg-neutral-50 px-4 py-3">
+              <div>
+                <Label htmlFor="sending-provider">{t("domains.sendWith")}</Label>
+                <p className="mt-1 text-xs leading-5 text-neutral-500">
+                  {domainChecking
+                    ? t("setup.checkingCloudflare")
+                    : sendingChoice === "cloudflare"
+                      ? t(defaultSendingHint(platform))
+                      : sendingChoice === "none"
+                        ? t("domains.sendHintNone")
+                        : t("domains.providerHintLater")}
+                </p>
+              </div>
+              {domainChecking && <LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-neutral-500" />}
+              <Select
+                id="sending-provider"
+                value={sendingChoice}
+                onChange={(e) => setSendingProvider(e.target.value as SendingProvider)}
+                containerClassName="h-9 shrink-0 rounded-md bg-white px-0"
+                className="px-3 text-sm"
+              >
+                {canSendByDefault(platform) && (
+                  <option value="cloudflare">{sendsThroughCloudflare(platform) ? t("domains.cloudflareSending") : t(defaultSendingCopy(platform).titleKey)}</option>
+                )}
+                <option value="resend">Resend</option>
+                <option value="ses">Amazon SES</option>
+                <option value="none">{t("domains.notSelected")}</option>
+              </Select>
+            </div>
+              </>
+            )}
+            {managesDns && domainCheck && !skipDns && (
+              <div className="flex items-center gap-3 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-700">
+                <CheckCircle2 className="h-4 w-4" />
+                {t("setup.domainFound", { zone: domainCheck.zone.name })}
+              </div>
+            )}
+            {domainCheckError && (
+              <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+                {domainCheckError}
+              </p>
+            )}
+            {create.isError && (
+              <div className="space-y-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+                <p>{(create.error as Error).message}</p>
+                {managesDns && !isMxConflictError(create.error) && (
+                  <div className="space-y-2">
+                    <p className="font-medium">
+                      {t("domains.tokenPermissions")}
+                    </p>
+                    <ul className="list-disc space-y-1 pl-5">
+                      <li>
+                        {t("domains.tokenAccounts")}
+                      </li>
+                      <li>
+                        {t("domains.tokenZones")}
+                      </li>
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+            <Button
+              onClick={() => create.mutate()}
+              disabled={!hostname || domainChecking || create.isPending}
+            >
+              {create.isPending ? t("onboarding.adding") : t("domains.addTitle")}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       <section className="space-y-3">
         {/* <div className="flex items-center justify-between">
 					<span className="text-sm text-neutral-500">{(data?.domains ?? []).length} total</span>
@@ -543,7 +543,7 @@ export default function DomainsPage() {
           <SectionRowSkeleton />
         )}
         {!isLoading && (data?.domains ?? []).length === 0 && (
-          <p className="rounded-2xl bg-white px-5 py-4 text-sm text-neutral-500">
+          <p data-admin-panel className="rounded-2xl bg-white px-5 py-4 text-sm text-neutral-500">
             {t("domains.none")}
           </p>
         )}

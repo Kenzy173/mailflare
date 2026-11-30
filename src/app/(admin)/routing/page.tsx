@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/design-system";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLanguage } from "@/components/language-provider";
@@ -21,19 +22,14 @@ export default function RoutingPage() {
 
 	return (
 		<div className="space-y-8">
-			<div>
-				<h1 className="text-2xl md:text-3xl font-medium text-neutral-900">{t("routingAdmin.title")}</h1>
-				<p className="mt-1 text-sm text-neutral-500">
-					{t("routingAdmin.description")}
-				</p>
-			</div>
+			<PageHeader title={t("routingAdmin.title")} description={t("routingAdmin.description")} />
 
 			<section className="space-y-4">
 				<div>
 					<h2 className="text-xl font-semibold text-neutral-900">{t("routingAdmin.domain")}</h2>
 					<p className="mt-1 text-sm text-neutral-500">{t("routingAdmin.chooseDomain")}</p>
 				</div>
-				<div className="rounded-3xl bg-white p-6">
+				<div data-admin-panel className="rounded-3xl bg-white p-6">
 					{domains.isLoading ? (
 						<Skeleton className="h-10 w-full" />
 					) : domains.isError ? (

@@ -7,12 +7,15 @@ import type { PageHeaderProps, PanelSectionProps, SectionHeadingProps } from "./
  * @example
  * <PageHeader title={t("activity.title")} description={t("activity.description")} />
  */
-export function PageHeader({ title, description, className }: PageHeaderProps) {
+export function PageHeader({ title, description, actions, className }: PageHeaderProps) {
 	return (
-		<div className={className}>
-			<h1 className="text-2xl md:text-3xl font-medium text-fg">{title}</h1>
-			{description && <p className="mt-1 text-sm text-fg-muted">{description}</p>}
-		</div>
+		<header data-ui="page-header" className={cn("flex flex-wrap items-start justify-between gap-3", className)}>
+			<div className="min-w-0">
+				<h1 className="text-2xl font-medium text-fg md:text-3xl">{title}</h1>
+				{description && <p className="mt-1 max-w-2xl text-sm text-fg-muted">{description}</p>}
+			</div>
+			{actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+		</header>
 	);
 }
 

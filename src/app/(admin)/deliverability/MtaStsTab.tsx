@@ -86,7 +86,7 @@ export function MtaStsTab({ domainId }: { domainId: string }) {
 		<p className="text-sm text-neutral-500">{t("mtasts.description")}</p>
 		{error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 		{!data && !error && <p role="status" className="text-sm text-neutral-500">{t("deliverability.loading")}</p>}
-		{data && <section className="space-y-4 rounded-2xl bg-white p-5">
+		{data && <section data-admin-panel className="space-y-4 rounded-2xl bg-white p-5">
 			<p className="text-sm font-semibold text-neutral-900">{status === "retiring" && data.retireAfter ? t("mtasts.status.retiring", { date: formatEventDate(data.retireAfter) }) : t(`mtasts.status.${status === "retiring" ? "off" : (status ?? "off")}`)}</p>
 			<dl className="grid gap-3 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-6">
 				<dt className="text-neutral-500">{t("mtasts.host")}</dt><dd className="break-all font-mono text-xs">{data.host}</dd>
@@ -117,7 +117,7 @@ export function MtaStsTab({ domainId }: { domainId: string }) {
 			</div>
 			{check !== "idle" && check !== "checking" && <p role="status" className={`text-sm ${check === "ok" ? "text-green-800" : "text-red-700"}`}>{t(`mtasts.verify.${check}`)}</p>}
 		</section>}
-		{data && <section aria-labelledby="mtasts-host-help" className="space-y-2 rounded-2xl bg-white p-5">
+		{data && <section aria-labelledby="mtasts-host-help" data-admin-panel className="space-y-2 rounded-2xl bg-white p-5">
 			<h3 id="mtasts-host-help" className="text-sm font-semibold text-neutral-900">{t("mtasts.hostHelp.title")}</h3>
 			<p className="text-sm text-neutral-700">{t("mtasts.hostHelp.body", { url: data.policyUrl, host: data.host })}</p>
 		</section>}

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/design-system";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { useLanguage } from "@/components/language-provider";
@@ -92,17 +93,14 @@ export default function AccountPermissionsPage() {
 
 	return (
 		<div className="space-y-6">
-			<div>
-				<h1 className="text-2xl md:text-3xl font-medium text-neutral-900">{t("account.permissions.title")}</h1>
-				<p className="mt-2 text-sm text-neutral-500">{t("account.permissions.description")}</p>
-			</div>
+			<PageHeader title={t("account.permissions.title")} description={t("account.permissions.description")} />
 			{account?.isPrimaryAdmin && (
 				<section className="rounded-3xl bg-amber-50 p-6">
 					<p className="text-sm font-semibold text-amber-900">{t("account.permissions.primaryAdmin")}</p>
 					<p className="mt-1 text-sm text-amber-800">{t("account.permissions.primaryNote")}</p>
 				</section>
 			)}
-			<section className="space-y-3 rounded-3xl bg-white p-6">
+			<section data-admin-panel className="space-y-3 rounded-3xl bg-white p-6">
 				<label htmlFor="account-role" className="block text-sm font-semibold text-neutral-900">{t("accounts.role")}</label>
 				<Select
 					id="account-role"
@@ -121,7 +119,7 @@ export default function AccountPermissionsPage() {
 						: t("account.permissions.onlyPrimaryRoles")}
 				</p>
 			</section>
-			<div className="overflow-hidden rounded-3xl bg-white">
+			<div data-admin-panel className="overflow-hidden rounded-3xl bg-white">
 				<table className="w-full text-left">
 					<thead className="border-b border-neutral-100 bg-neutral-50 text-xs font-semibold uppercase tracking-wide text-neutral-500">
 						<tr>
@@ -175,7 +173,7 @@ export default function AccountPermissionsPage() {
 					</tbody>
 				</table>
 			</div>
-			<section className="overflow-hidden rounded-3xl bg-white">
+			<section data-admin-panel className="overflow-hidden rounded-3xl bg-white">
 				<div className="border-b border-neutral-100 bg-neutral-50 px-5 py-3">
 					<h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{t("account.permissions.features")}</h2>
 					<p className="mt-1 text-xs text-neutral-500">{t("account.permissions.featuresHint")}</p>
@@ -219,7 +217,7 @@ export default function AccountPermissionsPage() {
 				</Button>
 			)}
 			{isPrimary && (
-				<section className="space-y-4 rounded-3xl bg-white p-6">
+				<section data-admin-panel className="space-y-4 rounded-3xl bg-white p-6">
 					<div>
 						<h2 className="text-sm font-semibold text-neutral-900">{t("account.permissions.transferTitle")}</h2>
 						<p className="mt-1 text-xs text-neutral-500">{t("account.permissions.transferHint")}</p>

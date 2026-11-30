@@ -10,6 +10,7 @@ export type PanelProps = HTMLAttributes<HTMLElement> & {
 export type PageHeaderProps = {
 	title: ReactNode;
 	description?: ReactNode;
+	actions?: ReactNode;
 	className?: string;
 };
 

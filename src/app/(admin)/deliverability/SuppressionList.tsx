@@ -66,7 +66,7 @@ export function SuppressionList({ domainId }: { domainId: string }) {
 			</Select>
 		</div>
 		{error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-		<div role="region" tabIndex={0} aria-label={t("deliverability.list.title")} className="relative overflow-x-auto rounded-2xl bg-white" aria-busy={!page && !error}>
+		<div role="region" tabIndex={0} aria-label={t("deliverability.list.title")} data-admin-panel className="relative overflow-x-auto rounded-2xl bg-white" aria-busy={!page && !error}>
 			<table className="w-full min-w-[720px] text-left text-sm">
 				<thead className="border-b border-neutral-100 bg-neutral-50 text-xs font-semibold uppercase tracking-wide text-neutral-500">
 					<tr>

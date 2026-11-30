@@ -1,9 +1,8 @@
 import type { TranslationKey } from "@/lib/i18n/types";
 
-// Titles shown in the phone top bar, keyed by exact path. Detail pages are absent on purpose:
-// they keep their own in-page heading.
+// Section names used in the admin breadcrumb. Detail pages use their parent section.
 export const adminPageTitles: Record<string, TranslationKey> = {
-	"/admin": "admin.title",
+	"/admin": "admin.nav.overview",
 	"/mailboxes": "admin.nav.mailboxes",
 	"/domains": "admin.nav.domains",
 	"/deliverability": "admin.nav.deliverability",

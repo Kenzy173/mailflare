@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
 	return (
 		<div
+			data-ui="card"
 			className={cn(
 				"border-t border-neutral-200",
 				className,

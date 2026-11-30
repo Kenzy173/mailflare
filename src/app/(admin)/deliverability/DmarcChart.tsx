@@ -14,7 +14,7 @@ export function DmarcChart({ series }: { series: DmarcSeriesDay[] }) {
 	const { t } = useLanguage();
 	const max = chartMax(series);
 	const label = (day: DmarcSeriesDay) => t("dmarc.chart.barTitle", { day: day.day, pass: day.pass, failDelivered: day.failDelivered, quarantined: day.quarantined, rejected: day.rejected });
-	return <section className="rounded-2xl bg-white p-5">
+	return <section data-admin-panel className="rounded-2xl bg-white p-5">
 		<div className="flex flex-wrap items-center justify-between gap-3">
 			<h3 className="text-base font-semibold text-neutral-900">{t("dmarc.chart.title")}</h3>
 			<ul className="flex flex-wrap items-center gap-4 text-xs text-neutral-700">

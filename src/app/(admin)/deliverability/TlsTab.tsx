@@ -54,7 +54,7 @@ export function TlsTab({ domainId }: { domainId: string }) {
 	return <div className="space-y-6">
 		<p className="text-sm text-neutral-500">{t("tls.description")}</p>
 		{error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-		{data && <section className="space-y-4 rounded-2xl bg-white p-5">
+		{data && <section data-admin-panel className="space-y-4 rounded-2xl bg-white p-5">
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<p className="text-sm font-semibold text-neutral-900">{t(data.enabled ? "tls.status.on" : "tls.status.off")}</p>
 				<Button type="button" variant={data.enabled ? "outline" : "default"} size="sm" disabled={busy || (!data.enabled && !data.reportsEnabled)} onClick={() => void toggle(!data.enabled)}>{t(data.enabled ? "tls.turnOff" : "tls.turnOn")}</Button>

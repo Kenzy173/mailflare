@@ -8,7 +8,7 @@ const head = "px-4 py-3";
 export function Table({ title, minWidth, children }: { title: string; minWidth: string; children: React.ReactNode }) {
 	return <section className="space-y-3">
 		<h3 className="text-sm font-semibold text-neutral-900">{title}</h3>
-		<div role="region" tabIndex={0} aria-label={title} className="overflow-x-auto rounded-2xl bg-white"><table className={`w-full ${minWidth} text-left text-sm`}>{children}</table></div>
+		<div role="region" tabIndex={0} aria-label={title} data-admin-panel className="overflow-x-auto rounded-2xl bg-white"><table className={`w-full ${minWidth} text-left text-sm`}>{children}</table></div>
 	</section>;
 }
 

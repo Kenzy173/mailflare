@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 export function List({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
 	return (
 		<div
+			data-ui="list"
 			className={cn(
 				"grid gap-1 [&>*:first-child]:rounded-t-3xl [&>*:last-child]:rounded-b-3xl",
 				className,

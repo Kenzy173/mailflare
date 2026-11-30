@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/design-system";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Copy, KeyRound } from "@/components/icons";
@@ -51,11 +52,9 @@ export default function AccountPasswordPage() {
 
 	return (
 		<div className="space-y-6">
-			<div>
-				<h1 className="text-2xl md:text-3xl font-medium text-neutral-900">{t("account.password.title")}</h1>
-				<p className="mt-2 text-sm text-neutral-500">{t("account.password.resetFor", { name: account?.name ?? t("account.password.thisAccount") })}</p>
-			</div>
+			<PageHeader title={t("account.password.title")} description={t("account.password.resetFor", { name: account?.name ?? t("account.password.thisAccount") })} />
 			<form
+				data-admin-panel
 				onSubmit={(event) => {
 					event.preventDefault();
 					if (account && password.trim().length >= 8) setPendingReset(true);
@@ -95,7 +94,7 @@ export default function AccountPasswordPage() {
 			{message && <p role="status" className="text-sm text-neutral-500">{message}</p>}
 
 			{account?.editable && (
-				<div className="space-y-3 rounded-3xl border border-neutral-100 bg-white p-6">
+				<div data-admin-panel className="space-y-3 rounded-3xl border border-neutral-100 bg-white p-6">
 					<div>
 						<h2 className="text-lg font-semibold text-neutral-900">{t("account.recovery.title")}</h2>
 						<p className="mt-1 text-sm text-neutral-500">{t("account.recovery.description")}</p>

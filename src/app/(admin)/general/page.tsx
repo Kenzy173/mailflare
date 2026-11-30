@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/design-system";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
@@ -73,7 +74,7 @@ export default function GeneralSettingsPage() {
 	}
 
 	return <div className="space-y-6">
-		<div><h1 className="text-2xl md:text-3xl font-medium text-neutral-900">{t("general.title")}</h1><p className="mt-2 text-sm text-neutral-500">{t("general.description")}</p></div>
+		<PageHeader title={t("general.title")} description={t("general.description")} />
 		<Card className="rounded-3xl border-0 bg-white p-6">
 			<CardHeader className="py-0"><CardTitle>{t("general.attachments")}</CardTitle></CardHeader>
 			<CardContent className="pt-6"><form onSubmit={save} className="space-y-4">

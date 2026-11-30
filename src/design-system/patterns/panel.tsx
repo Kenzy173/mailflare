@@ -14,5 +14,5 @@ const paddings = { none: "", md: "p-5", lg: "p-6" } as const;
  */
 export function Panel({ radius = "3xl", padding = "lg", asChild = false, className, ...props }: PanelProps) {
 	const Comp: React.ElementType = asChild ? Slot : "div";
-	return <Comp className={cn(radii[radius], "bg-surface", paddings[padding], className)} {...props} />;
+	return <Comp data-ui="panel" className={cn(radii[radius], "bg-surface", paddings[padding], className)} {...props} />;
 }

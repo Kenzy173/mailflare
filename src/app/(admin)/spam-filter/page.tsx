@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/design-system";
 import { useEffect, useState } from "react";
 import { ExternalLink } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
@@ -62,7 +63,7 @@ export default function SpamFilterSettingsPage() {
 	}
 
 	return <div className="space-y-6">
-		<div><h1 className="text-2xl md:text-3xl font-medium text-neutral-900">{t("spamFilter.title")}</h1><p className="mt-2 text-sm text-neutral-500">{t("spamFilter.description")}</p></div>
+		<PageHeader title={t("spamFilter.title")} description={t("spamFilter.description")} />
 		{loadError && <p role="alert" className="text-sm text-red-700">{loadError}</p>}
 		{settings && !settings.available && <p role="status" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">{t("spamFilter.needsUpdate")}</p>}
 

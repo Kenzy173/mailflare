@@ -89,7 +89,7 @@ export function DmarcTab({ domainId }: { domainId: string }) {
 	return <div className="space-y-6">
 		<p className="text-sm text-neutral-500">{t("dmarc.description")}</p>
 		{error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-		{overview && <section className="space-y-4 rounded-2xl bg-white p-5">
+		{overview && <section data-admin-panel className="space-y-4 rounded-2xl bg-white p-5">
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<p className="text-sm font-semibold text-neutral-900">{t(overview.enabled ? "dmarc.status.on" : "dmarc.status.off")}</p>
 				<Button type="button" variant={overview.enabled ? "outline" : "default"} size="sm" onClick={() => setDialog(overview.enabled ? "off" : "on")}>{t(overview.enabled ? "dmarc.turnOff" : "dmarc.turnOn")}</Button>

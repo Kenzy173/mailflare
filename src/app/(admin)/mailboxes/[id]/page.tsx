@@ -158,7 +158,7 @@ export default function MailboxSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className={cn("flex items-start justify-between gap-4", headerClass)}>
+      <header data-ui="page-header" className={cn("flex flex-wrap items-start justify-between gap-3", headerClass)}>
         <div className="min-w-0">
           <h1 className={settingsModal ? "truncate text-xl font-semibold text-fg" : "truncate text-2xl md:text-3xl font-medium text-neutral-900"}>
             {t("mailbox.title")}
@@ -179,7 +179,7 @@ export default function MailboxSettingsPage() {
             <Badge variant="secondary">{t("mailbox.primary")}</Badge>
           )}
         </div>
-      </div>
+      </header>
 
       {mailbox.isError && (
         <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

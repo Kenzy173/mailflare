@@ -1,6 +1,6 @@
 "use client";
 
-import { mobilePrimaryActionClass } from "@/components/page-header-utils";
+import { PageHeader } from "@/design-system";
 import { confirmDestructive, confirmDialog } from "@/components/ui/confirm-dialog";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -121,27 +121,24 @@ export default function WebhooksPage() {
 
 	return (
 		<div className="space-y-6">
-			<div className="flex flex-wrap items-end justify-between gap-4">
-				<div>
-					<h1 className="text-2xl font-semibold">{t("webhooks.title")}</h1>
-					<p className="mt-1 text-sm text-neutral-500">
-						{t("webhooks.description")}
-					</p>
-				</div>
-				<Button
-					className={mobilePrimaryActionClass}
-					onClick={() => {
-						setError(null);
-						setDialogOpen(true);
-					}}
-				>
-					<Plus className="h-4 w-4" /> {t("webhooks.add")}
-				</Button>
-			</div>
+			<PageHeader
+				title={t("webhooks.title")}
+				description={t("webhooks.description")}
+				actions={
+					<Button
+						onClick={() => {
+							setError(null);
+							setDialogOpen(true);
+						}}
+					>
+						<Plus className="h-4 w-4" /> {t("webhooks.add")}
+					</Button>
+				}
+			/>
 
 			{secret && (
-				<Card>
-					<CardContent className="pt-6 text-sm">
+				<Card className="p-4 md:p-5">
+					<CardContent className="text-sm">
 						<p className="font-medium">{t("webhooks.secretTitle")}</p>
 						<p className="mt-1 text-neutral-500">
 							{t("webhooks.secretHint", { header: "\u0001" }).split("\u0001").flatMap((part, index) => index === 0 ? [part] : [<code key={index}>X-Email-Platform-Signature</code>, part])}
@@ -160,13 +157,13 @@ export default function WebhooksPage() {
 			{webhooks.isLoading ? (
 				<SectionRowSkeleton />
 			) : !webhooks.data?.length ? (
-				<Card>
-					<CardContent className="pt-6 text-sm text-neutral-500">
+				<Card className="p-4 md:p-5">
+					<CardContent className="text-sm text-neutral-500">
 						{t("webhooks.none")}
 					</CardContent>
 				</Card>
 			) : (
-				<section className="divide-y divide-neutral-100 overflow-hidden rounded-3xl bg-white">
+				<section data-admin-panel className="divide-y divide-neutral-100 overflow-hidden rounded-3xl bg-white">
 					{webhooks.data.map((hook) => (
 						<div key={hook.id} className="px-5 py-6 sm:px-6">
 							<div className="flex flex-wrap items-start justify-between gap-4">

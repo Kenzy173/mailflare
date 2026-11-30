@@ -2,7 +2,6 @@
 
 import { cn } from "@/lib/utils";
 import { useSettingsHeaderClass } from "@/components/settings/settings-heading";
-import { mobilePrimaryActionClass } from "@/components/page-header-utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -147,11 +146,11 @@ export default function MailboxesPage() {
 
 	return (
 		<div className="space-y-6">
-			<div className={cn("flex flex-wrap items-center justify-end gap-4", headerClass)}>
+			<header data-ui="page-header" className={cn("flex flex-wrap items-center justify-end gap-3", headerClass)}>
 				<h1 className={settingsModal ? "mr-auto text-xl font-semibold text-fg" : "mr-auto text-2xl md:text-3xl font-medium"}>{t("mailboxes.title")}</h1>
 				<Dialog open={createOpen} onOpenChange={setCreateOpen}>
 					<DialogTrigger asChild>
-						<Button className={settingsModal ? "max-md:w-full" : mobilePrimaryActionClass}>
+						<Button className={settingsModal ? "max-md:w-full" : undefined}>
 							<Plus className="h-4 w-4" />
 							{t("mailboxes.new")}
 						</Button>
@@ -251,7 +250,7 @@ export default function MailboxesPage() {
 						</div>
 					</DialogContent>
 				</Dialog>
-			</div>
+			</header>
 			<section className="space-y-3">
 				{/* <div className="flex items-center justify-between">
 					<span className="text-sm text-neutral-500">
@@ -262,7 +261,7 @@ export default function MailboxesPage() {
 					<SectionRowSkeleton />
 				)}
 				{!mailboxes.isLoading && (mailboxes.data?.mailboxes ?? []).length === 0 && (
-					<p className="rounded-2xl bg-white px-5 py-4 text-sm text-neutral-500">
+					<p data-admin-panel className="rounded-2xl bg-white px-5 py-4 text-sm text-neutral-500">
 						{t("mailboxes.none")}
 					</p>
 				)}

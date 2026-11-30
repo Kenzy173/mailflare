@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, ChevronDown, CircleX, Database, RefreshCw } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/design-system";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -106,17 +106,12 @@ export function AdminUpdateCard() {
 	}
 
 	return (
-		<Card className="rounded-3xl border-0 bg-white p-6">
-			<CardHeader className="flex-row items-center gap-4 space-y-0 py-0">
-				<div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-700">
-					<RefreshCw className="h-5 w-5" />
+		<Card className="p-4 md:p-5">
+			<CardHeader className="flex-row items-center gap-3 space-y-0 py-0">
+				<div className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-tint text-accent-strong">
+					<RefreshCw className="size-[18px]" aria-hidden="true" />
 				</div>
-				<div>
-					<CardTitle className="text-base">{t("update.title")}</CardTitle>
-					<p className="mt-1 text-sm text-neutral-500">
-						{t("update.description")}
-					</p>
-				</div>
+				<h2 className="text-base font-semibold text-fg">{t("update.title")}</h2>
 			</CardHeader>
 			<CardContent className="space-y-5 pt-5">
 				{isChecking && <Skeleton className="h-20 w-full rounded-2xl" />}

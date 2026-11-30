@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/design-system";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -88,13 +89,8 @@ export default function AccountMailboxesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl md:text-3xl font-medium text-neutral-900">{t("account.mailboxes.title")}</h1>
-        <p className="mt-2 text-sm text-neutral-500">
-          {t("account.mailboxes.manage", { name: account?.name ?? t("account.password.thisAccount") })}
-        </p>
-      </div>
-      <section className="space-y-4 rounded-3xl bg-white p-6">
+      <PageHeader title={t("account.mailboxes.title")} description={t("account.mailboxes.manage", { name: account?.name ?? t("account.password.thisAccount") })} />
+      <section data-admin-panel className="space-y-4 rounded-3xl bg-white p-6">
         <h2 className="text-base font-semibold text-neutral-900">{t("account.mailboxes.current")}</h2>
         <div className="space-y-2">
           {mailboxes.map((mailbox) => (

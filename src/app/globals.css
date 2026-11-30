@@ -518,7 +518,56 @@ body:has([data-mailbox-selector], [data-about-page]) > .public-about-footer {
 	display: none;
 }
 
-/* On phones the settings/admin body is already white and padded, so white cards drop their own side padding to line up with the page header. */
+/* Admin navigation and content use the same surfaces across routes. */
+.admin-nav-links[data-expanded] a {
+	@apply ms-3 rounded-lg ps-3;
+}
+
+.admin-nav-links a[aria-current="page"] {
+	@apply bg-accent-tint font-semibold text-accent-strong;
+}
+
+.admin-workspace h1 {
+	@apply text-2xl font-semibold tracking-tight text-fg md:text-3xl;
+}
+
+.admin-workspace [data-ui="page-header"] {
+	@apply border-b border-line pb-4 md:pb-5;
+}
+
+.admin-workspace [data-ui="page-header"] :is(button, a) {
+	@apply min-h-11;
+}
+
+.admin-workspace :is([data-ui="card"], [data-ui="panel"], [data-ui="list"]:has(> *), [data-admin-panel]) {
+	@apply min-w-0 rounded-xl border border-line;
+}
+
+.admin-workspace :is([data-ui="card"]:not(.bg-amber-50), [data-ui="list"]:has(> *), [data-admin-panel]) {
+	@apply bg-surface;
+}
+
+.admin-workspace a[data-ui="panel"]:hover {
+	@apply bg-surface-muted;
+}
+
+.admin-workspace [data-ui="list"] {
+	@apply gap-0 overflow-hidden;
+}
+
+.admin-workspace [data-ui="list"] > * {
+	@apply rounded-none border-0 px-4 md:px-5;
+}
+
+.admin-workspace [data-ui="list"] > * + * {
+	@apply border-t border-line-subtle;
+}
+
+.admin-workspace :is([data-ui="card"], [data-admin-panel]).p-6 {
+	@apply max-md:p-4;
+}
+
+/* In the personal settings modal, the white surface already has padding. */
 @media (max-width: 767px) {
 	.page-flush :is(.bg-white.p-6, .bg-white.p-5, .bg-surface.p-6, .bg-surface.p-5) {
 		padding-inline: 0;

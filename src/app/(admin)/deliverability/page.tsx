@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
-import { Button, Select } from "@/design-system";
+import { Button, PageHeader, Select } from "@/design-system";
 import { cn } from "@/lib/utils";
 import { DmarcTab } from "./DmarcTab";
 import { MtaStsTab } from "./MtaStsTab";
@@ -35,7 +35,7 @@ export default function DeliverabilityPage() {
 	}, [t]);
 
 	return <div className="space-y-6">
-		<h1 className="text-2xl font-medium text-neutral-900 md:text-3xl">{t("deliverability.title")}</h1>
+		<PageHeader title={t("deliverability.title")} />
 		{error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 		{!domains && !error && <p className="text-sm text-neutral-500">{t("deliverability.loading")}</p>}
 		{domains?.length === 0 && <p className="text-sm text-neutral-500">{t("deliverability.noDomains")}</p>}

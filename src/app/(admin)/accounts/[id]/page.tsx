@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/design-system";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Upload } from "@/components/icons";
@@ -81,11 +82,8 @@ export default function AccountDetailsPage() {
 
 	return (
 		<div className="space-y-6">
-			<div>
-				<h1 className="text-2xl md:text-3xl font-medium text-neutral-900">{t("account.detailsTitle")}</h1>
-				<p className="mt-2 text-sm text-neutral-500">{t("account.detailsDescription")}</p>
-			</div>
-			<section className="space-y-5 rounded-3xl bg-white p-6">
+			<PageHeader title={t("account.detailsTitle")} description={t("account.detailsDescription")} />
+			<section data-admin-panel className="space-y-5 rounded-3xl bg-white p-6">
 				{!account.editable && (
 					<p className="rounded-2xl bg-neutral-50 p-4 text-sm text-neutral-500">
 						{t("account.noPermission")}
