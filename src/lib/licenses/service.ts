@@ -9,6 +9,10 @@ import { hashLicenseKey, normalizeLicensePlan, parseFeatures } from "./utils";
 
 const LICENSE_SETTINGS_ID = "default";
 
+export function selfHostedFeaturesEnabled(env: CloudflareEnv): boolean {
+	return env.MAILFLARE_SELF_HOSTED_FEATURES === "1";
+}
+
 async function getOrCreateLicenseSettings(env: CloudflareEnv) {
 	const db = getDb(env);
 	// Read first: the common path is a licensed or already-initialized install,
@@ -49,10 +53,24 @@ function toLicenseStatus(settings: typeof licenseSettings.$inferSelect): License
 }
 
 export async function getLicenseStatus(env: CloudflareEnv): Promise<LicenseStatus> {
-	return toLicenseStatus(await getOrCreateLicenseSettings(env));
+	return {
+		...toLicenseStatus(await getOrCreateLicenseSettings(env)),
+		selfHostedFeatures: selfHostedFeaturesEnabled(env),
+	};
 }
 
 export async function getLicenseEntitlements(env: CloudflareEnv): Promise<LicenseEntitlements> {
+	if (selfHostedFeaturesEnabled(env)) {
+		return {
+			plan: "community",
+			canCustomizeBranding: true,
+			canManageAccounts: true,
+			canShareMailboxes: true,
+			accountSeatLimit: null,
+			canForwardEmail: true,
+		};
+	}
+
 	try {
 		const status = await getLicenseStatus(env);
 		// Pro adds accounts up to its seat limit; Team is unlimited and also unlocks shared mailboxes.

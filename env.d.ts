@@ -78,6 +78,10 @@ interface CloudflareEnv {
 	GITHUB_UPDATE_REPO?: string;
 	/** "node" when served by the self-hosted runtime in server/, "vercel" on Vercel; unset on Workers. */
 	MAILFLARE_RUNTIME?: "node" | "vercel";
+	/** Enable the fork's self-hosted feature policy with "1". */
+	MAILFLARE_SELF_HOSTED_FEATURES?: string;
+	/** Authenticates Vercel's scheduled requests and signs forwarding markers. */
+	CRON_SECRET?: string;
 	/** Shared secret the Cloudflare email relay signs inbound webhooks with (self-hosted only). */
 	INBOUND_WEBHOOK_SECRET?: string;
 	/** "1" refuses relays that do not sign the header map with a timestamp (relay Worker v2). */

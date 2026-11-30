@@ -6,6 +6,8 @@ import { inboundAttachmentLimitReasonFromRaw } from "@/lib/email/inbound-attachm
 import { intakeIncomingMail } from "@/lib/email/intake";
 import { readHeaderMap, readSesTrace } from "@/lib/email/provider-trace";
 import type { ProviderVerdicts } from "@/lib/spam/types";
+import { selfHostedFeaturesEnabled } from "@/lib/licenses/service";
+import { forwardResendMail } from "@/lib/email/resend-forwarding";
 
 export const MAX_PROVIDER_MESSAGE_BYTES = 25 * 1024 * 1024;
 
@@ -30,6 +32,7 @@ export async function intakeProviderMail(
 	// Providers that give no header map (Resend, or SES with a truncated list) still get the plain headers read from the message.
 	const headers = input.headers ?? readHeaderMap(input.raw);
 	const db = getDb(env);
+	const canForward = input.provider === "resend" && selfHostedFeaturesEnabled(env);
 	let delivered = 0;
 	for (const recipient of [...new Set(input.recipients.map(normalizeEmailAddress).filter(Boolean))]) {
 		const hostname = recipient.slice(recipient.lastIndexOf("@") + 1);
@@ -39,7 +42,7 @@ export async function intakeProviderMail(
 		const result = await intakeIncomingMail(
 			env,
 			{ from: normalizeEmailAddress(input.from), to: recipient, raw: input.raw, headers, verdicts, senderIp: trace.senderIp },
-			{ forward: async () => false },
+			{ forward: (destination) => canForward ? forwardResendMail(env, input.raw, recipient, destination) : Promise.resolve(false) },
 		);
 		if (result.action === "store") delivered += 1;
 	}

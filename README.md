@@ -5,6 +5,14 @@
 
 A self-hosted alternative to Google Workspace: **custom domain email**, **calendar, Drive, booking** and **built-in AI agents**. For people and teams who want their own mail on Cloudflare, Docker or Vercel.
 
+## Self-hosted fork
+
+This fork modified Mailflare on 2026-11-30. Set `MAILFLARE_SELF_HOSTED_FEATURES=1` to enable custom branding, email forwarding, account management, and shared mailboxes on your installation. The existing user roles and mailbox permissions govern access to these features. The fork keeps the GNU AGPL-3.0 license.
+
+On the Vercel deployment, Resend forwards messages using the mailbox address as the sender and includes the original message as an attachment. If forwarding fails, Mailflare keeps the original message.
+
+Set `NEXT_PUBLIC_MAILFLARE_SOURCE_URL` at build time to the URL of the exact published source revision for your deployment. The web app provides that URL through its **Source code** link.
+
 **Don't want to manage a deployment?** Try [Mailflare Cloud](https://mailflare.co?ref=github), with high-deliverability email.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hieunc229/mailflare) 

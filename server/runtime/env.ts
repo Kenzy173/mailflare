@@ -71,6 +71,7 @@ export function createNodeRuntime(): NodeRuntime {
 		GITHUB_UPDATE_REPO: optional("GITHUB_UPDATE_REPO"),
 		// Marks the runtime for the few places that must behave differently.
 		MAILFLARE_RUNTIME: "node",
+		MAILFLARE_SELF_HOSTED_FEATURES: optional("MAILFLARE_SELF_HOSTED_FEATURES"),
 		APP_URL: optional("APP_URL")?.replace(/\/$/, ""),
 		// Whether a reverse proxy sits in front: its x-forwarded-proto is then trusted (server/index.ts).
 		TRUST_PROXY: optional("TRUST_PROXY"),

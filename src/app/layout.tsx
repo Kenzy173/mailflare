@@ -6,8 +6,11 @@ import { DEFAULT_LOCALE, getDirection } from "@/lib/i18n/utils";
 import { getRequestLocale, loadServerMessages } from "@/lib/i18n/server";
 import { sidebarBootstrapScript } from "@/components/sidebar-state-utils";
 import { themeBootstrapScript } from "@/components/theme-utils";
+import { zLayer } from "@/design-system";
 import { getHomeBranding } from "./home-server-utils";
 import "./globals.css";
+
+const sourceUrl = process.env.NEXT_PUBLIC_MAILFLARE_SOURCE_URL || "https://github.com/Kenzy173/mailflare/tree/self-hosted";
 
 const geistSans = Geist({
 	variable: "--font-geist-sans",
@@ -70,6 +73,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 			</head>
 			<body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
 				<LanguageProvider initialLocale={locale} initialMessages={messages}><Providers initialBranding={branding}>{children}</Providers></LanguageProvider>
+				<a href={sourceUrl} className={`${zLayer.menu} fixed bottom-2 end-2 rounded-md border border-line bg-surface px-2 py-1 text-xs text-fg-secondary underline underline-offset-2 focus-visible:outline-focus`}>
+					Source code
+				</a>
 			</body>
 		</html>
 	);

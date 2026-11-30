@@ -91,11 +91,13 @@ async function sendWithResend(
 	client: ResendClient,
 	message: OutboundProviderMessage,
 	idempotencyKey?: string,
+	signal?: AbortSignal,
 ): Promise<{ messageId: string }> {
 	const mintedId = message.headers?.["Message-ID"] ?? mintMessageId(message.from);
 	const setsMessageId = resendSetsMessageId(env);
 	const response = await fetch(`${client.baseUrl}/emails`, {
 		method: "POST",
+		signal,
 		headers: {
 			Authorization: `Bearer ${client.apiKey}`,
 			"Content-Type": "application/json",
@@ -116,8 +118,9 @@ export async function sendThroughProvider(
 	config: OutboundProviderConfig,
 	message: OutboundProviderMessage,
 	idempotencyKey?: string,
+	signal?: AbortSignal,
 ): Promise<{ messageId: string }> {
-	if (config.provider === "resend") return sendWithResend(env, resendClient(env, config.apiKey), message, idempotencyKey);
+	if (config.provider === "resend") return sendWithResend(env, resendClient(env, config.apiKey), message, idempotencyKey, signal);
 	if (config.provider === "ses") return sendSesEmail(config.config, message);
 	const response = await env.EMAIL.send({
 		from: message.from,

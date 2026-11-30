@@ -23,6 +23,7 @@ export type LicenseStatus = {
 	instanceId: string;
 	instanceUrl: string | null;
 	active: boolean;
+	selfHostedFeatures?: boolean;
 	activatedAt: Date | null;
 	validatedAt: Date | null;
 };
