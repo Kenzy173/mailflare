@@ -4,19 +4,20 @@ import { mobilePrimaryActionClass } from "@/components/page-header-utils";
 import { useEffect, useState } from "react";
 import { Plus } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Input, Label, Select } from "@/design-system";
 import { authFetch } from "@/lib/auth/client";
 import { LicenseRequiredOverlay } from "@/components/license-required-overlay";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { defaultTranslator } from "@/lib/i18n/utils";
+import { parseAddress } from "@/lib/utils";
 import { AccountAliases } from "./account-aliases";
 import { AccountsTable } from "./accounts-table";
 import { DeleteAccountsDialog } from "./delete-accounts-dialog";
 import type { Account, AccountAliasDraft, AccountResponse, Domain } from "./types";
+
+type CreateAccountResponse = {
+	error?: string | { fieldErrors?: Partial<Record<"username" | "domainId" | "password" | "aliases", string[]>> };
+};
 
 async function fetchAccounts(): Promise<AccountResponse> {
 	const response = await authFetch("/api/accounts");
@@ -47,6 +48,11 @@ export default function AccountsPage() {
 	const [selected, setSelected] = useState<Set<string>>(new Set());
 	const [deleteOpen, setDeleteOpen] = useState(false);
 	const [restoringId, setRestoringId] = useState<string | null>(null);
+	const fullAddress = parseAddress(username);
+	const localPart = fullAddress?.local ?? username.trim();
+	const addressDomainId = fullAddress
+		? domains.find((domain) => domain.hostname.toLowerCase() === fullAddress.domain)?.id ?? ""
+		: domainId;
 
 	async function loadAccounts() {
 		const data = await fetchAccounts();
@@ -72,16 +78,33 @@ export default function AccountsPage() {
 
 	async function createAccount(event: React.FormEvent<HTMLFormElement>) {
 		event.preventDefault();
+		if (localPart.includes("@")) {
+			setMessage(t("contacts.invalidEmail"));
+			return;
+		}
+		if (!addressDomainId) {
+			const domainError = fullAddress ? "This email domain is not available. Choose a domain from the list." : t("accounts.selectDomain");
+			setMessage(domains.length ? domainError : t("account.mailboxes.noDomains"));
+			return;
+		}
 		setSaving(true);
 		setMessage(null);
 		try {
 			const response = await authFetch("/api/accounts", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ username, domainId, password, role, useAllDomains, aliases: aliases.map(({ domainId, localPart }) => ({ domainId, localPart })) }),
+				body: JSON.stringify({ username: localPart, domainId: addressDomainId, password, role, useAllDomains, aliases: aliases.map(({ domainId, localPart }) => ({ domainId, localPart })) }),
 			});
-			const data = (await response.json()) as AccountResponse;
-			if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : t("accounts.checkDetails"));
+			if (!response.ok) {
+				const data = await response.json().catch(() => null) as CreateAccountResponse | null;
+				if (typeof data?.error === "string") throw new Error(data.error);
+				const fields = data?.error?.fieldErrors;
+				throw new Error(
+					fields?.username ? t("contacts.invalidEmail")
+						: fields?.domainId ? t("accounts.selectDomain")
+						: fields?.password?.[0] ?? t("accounts.checkDetails"),
+				);
+			}
 			setUsername("");
 			setPassword("");
 			setUseAllDomains(false);
@@ -113,18 +136,33 @@ export default function AccountsPage() {
 	const seatsFull = !!seats && seats.limit !== null && seats.used >= seats.limit;
 
 	return <div className="space-y-6">
-		<div className="flex items-center justify-between gap-4"><div><h1 className="text-2xl md:text-3xl font-medium text-neutral-900">{t("accounts.title")}</h1><p className="mt-2 text-sm text-neutral-500">{t("accounts.description")}</p>{seats && seats.limit !== null && <p className={`mt-1 text-sm ${seatsFull ? "text-amber-700" : "text-neutral-500"}`}>{t("accounts.seatsUsed", { used: seats.used, limit: seats.limit })}{seatsFull ? ` ${t("accounts.seatsFull")}` : ""}</p>}</div>{!teamRequired && canManage && <Button disabled={seatsFull} className={mobilePrimaryActionClass} onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4" />{t("accounts.new")}</Button>}</div>
+		<div className="flex items-center justify-between gap-4"><div><h1 className="text-2xl md:text-3xl font-medium text-neutral-900">{t("accounts.title")}</h1><p className="mt-2 text-sm text-neutral-500">{t("accounts.description")}</p>{seats && seats.limit !== null && <p className={`mt-1 text-sm ${seatsFull ? "text-amber-700" : "text-neutral-500"}`}>{t("accounts.seatsUsed", { used: seats.used, limit: seats.limit })}{seatsFull ? ` ${t("accounts.seatsFull")}` : ""}</p>}</div>{!teamRequired && canManage && <Button disabled={seatsFull} className={mobilePrimaryActionClass} onClick={() => { setMessage(null); setCreateOpen(true); }}><Plus className="h-4 w-4" />{t("accounts.new")}</Button>}</div>
 		{message && !createOpen && <p role="alert" className="text-sm text-red-600">{message}</p>}
 		<div className="relative">{teamRequired && <LicenseRequiredOverlay required="Pro or Team"><div className="min-h-48 rounded-3xl bg-white" /></LicenseRequiredOverlay>}
 			<AccountsTable accounts={accounts} currentUserId={currentUser?.id} isPrimaryAdmin={!!currentUser?.isPrimaryAdmin} loading={loading} selected={selected} onSelectedChange={setSelected} onDeleteSelected={() => setDeleteOpen(true)} onRestore={restoreAccount} restoringId={restoringId} />
 		</div>
 		<DeleteAccountsDialog open={deleteOpen} onOpenChange={setDeleteOpen} accounts={accounts.filter((account) => selected.has(account.id))} candidates={accounts} onDeleted={async () => { setDeleteOpen(false); setSelected(new Set()); await loadAccounts(); }} />
 		<Dialog open={createOpen} onOpenChange={setCreateOpen}><DialogContent className="max-h-[calc(100dvh-4rem)] w-[min(640px,calc(100vw-32px))] overflow-y-auto"><DialogHeader><DialogTitle>{t("accounts.addTitle")}</DialogTitle><DialogDescription>{t("accounts.addDescription")}</DialogDescription></DialogHeader><form onSubmit={createAccount}><fieldset disabled={saving} className="space-y-4">
-			<div className="space-y-2"><Label htmlFor="account-username">{t("auth.email")}</Label><div className="flex h-10 overflow-hidden rounded-md border border-neutral-200 bg-white"><Input id="account-username" value={username} onChange={(event) => setUsername(event.target.value)} placeholder={t("accounts.username")} className="min-w-0 flex-1 rounded-none border-0 shadow-none" required /><span className="flex items-center text-sm text-neutral-500">@</span><Select aria-label={t("accounts.domain")} value={domainId} onChange={(event) => setDomainId(event.target.value)} containerClassName="min-w-0 max-w-[55%] shrink-0 rounded-none border-0 px-0" className="bg-transparent px-3 text-sm" required><option value="">{t("accounts.selectDomain")}</option>{domains.map((domain) => <option key={domain.id} value={domain.id}>{domain.hostname}</option>)}</Select></div></div>
-			<div className="space-y-2"><Label htmlFor="account-password">{t("auth.password")}</Label><Input id="account-password" type="password" minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} required /></div>
+			<div className="grid gap-4 sm:grid-cols-2">
+				<div className="space-y-2">
+					<Label htmlFor="account-username">{t("auth.email")}</Label>
+					<Input id="account-username" inputMode="email" autoComplete="off" autoCapitalize="none" spellCheck={false} value={username} onChange={(event) => setUsername(event.target.value)} placeholder={t("accounts.username")} required />
+				</div>
+				<div className="space-y-2">
+					<Label htmlFor="account-domain">{t("accounts.domain")}</Label>
+					<Select id="account-domain" value={addressDomainId} onChange={(event) => {
+						if (fullAddress) setUsername(fullAddress.local);
+						setDomainId(event.target.value);
+					}} containerClassName="h-10 w-full" className="text-sm">
+						<option value="">{t("accounts.selectDomain")}</option>
+						{domains.map((domain) => <option key={domain.id} value={domain.id}>{domain.hostname}</option>)}
+					</Select>
+				</div>
+			</div>
+			<div className="space-y-2"><Label htmlFor="account-password">{t("auth.password")}</Label><Input id="account-password" type="password" autoComplete="new-password" minLength={8} placeholder={t("account.password.placeholder")} value={password} onChange={(event) => setPassword(event.target.value)} required /></div>
 			{canChooseRole && <div className="space-y-2"><Label htmlFor="account-role">{t("accounts.role")}</Label><Select id="account-role" value={role} onChange={(event) => setRole(event.target.value as "admin" | "user")} containerClassName="h-10 w-full bg-white px-0" className="px-3 text-sm"><option value="user">{t("accounts.roleUser")}</option><option value="admin">{t("accounts.roleAdmin")}</option></Select></div>}
-			<AccountAliases domains={domains} domainId={domainId} username={username} useAllDomains={useAllDomains} onUseAllDomainsChange={setUseAllDomains} aliases={aliases} onAliasesChange={setAliases} />
-			{message && <p role="alert" className="text-sm text-red-600">{message}</p>}<Button type="submit" disabled={saving || !domainId}>{saving ? t("accounts.creating") : t("accounts.create")}</Button>
+			<AccountAliases domains={domains} domainId={addressDomainId} username={localPart} useAllDomains={useAllDomains} onUseAllDomainsChange={setUseAllDomains} aliases={aliases} onAliasesChange={setAliases} />
+			{message && <p role="alert" className="text-sm text-danger">{message}</p>}<Button type="submit" disabled={saving || loading}>{saving ? t("accounts.creating") : t("accounts.create")}</Button>
 		</fieldset></form></DialogContent></Dialog>
 	</div>;
 }
