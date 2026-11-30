@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { BadgeDollarSign, Bot, Globe2, KeyRound, Mail, Palette, Users } from "@/components/icons";
+import { Bot, Globe2, KeyRound, Mail, Palette, Users } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
-import { useSelfHostedFeatures } from "@/components/providers";
 import type { TranslationKey } from "@/lib/i18n/types";
 import { AdminUpdateCard } from "@/components/admin-update-card";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -15,7 +14,6 @@ type AdminSection = {
 	descriptionKey: TranslationKey;
 	icon: typeof Bot;
 	permission?: "primary" | "domains" | "users";
-	requiresLicenseSales?: boolean;
 };
 
 const sections: AdminSection[] = [
@@ -47,14 +45,6 @@ const sections: AdminSection[] = [
 		permission: "primary",
 	},
 	{
-		href: "/licenses",
-		titleKey: "admin.nav.licenses",
-		descriptionKey: "admin.section.licenses",
-		icon: BadgeDollarSign,
-		permission: "primary",
-		requiresLicenseSales: true,
-	},
-	{
 		href: "/accounts",
 		titleKey: "admin.nav.accounts",
 		descriptionKey: "admin.section.accounts",
@@ -84,10 +74,8 @@ const sections: AdminSection[] = [
 export default function AdminSettingsPage() {
 	const { t } = useLanguage();
 	const user = useCurrentUser();
-	const selfHostedFeatures = useSelfHostedFeatures();
 
 	function canSee(section: AdminSection): boolean {
-		if (section.requiresLicenseSales && selfHostedFeatures) return false;
 		if (!section.permission) return true;
 		if (!user) return false;
 		if (section.permission === "primary") return user.isPrimaryAdmin;

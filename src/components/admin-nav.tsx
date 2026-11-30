@@ -7,7 +7,6 @@ import {
   Mail,
   Settings,
   Palette,
-  BadgeDollarSign,
   Users,
   Route,
   Webhook,
@@ -18,7 +17,6 @@ import {
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "./language-provider";
-import { useSelfHostedFeatures } from "./providers";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { NavLink } from "./components-nav-types";
 import { useCurrentUser } from "@/hooks/use-current-user";
@@ -36,7 +34,6 @@ type AdminNavLink = {
   labelKey: TranslationKey;
   icon: typeof Settings;
   permission?: AdminLinkPermission;
-  requiresLicenseSales?: boolean;
 };
 
 // `id` names a section for its remembered open/closed state; it is not shown.
@@ -74,7 +71,6 @@ const sections: { id?: string; labelKey?: TranslationKey; links: AdminNavLink[] 
     labelKey: "admin.nav.product",
     links: [
       { href: "/branding", labelKey: "admin.nav.branding", icon: Palette, permission: "primary" },
-      { href: "/licenses", labelKey: "admin.nav.licenses", icon: BadgeDollarSign, permission: "primary", requiresLicenseSales: true },
     ],
   },
 ];
@@ -102,10 +98,8 @@ export function AdminNav({ className }: { className?: string }) {
   const { t } = useLanguage();
   const { minimal } = useSidebar();
   const user = useCurrentUser();
-  const selfHostedFeatures = useSelfHostedFeatures();
 
   function canSee(link: AdminNavLink): boolean {
-    if (link.requiresLicenseSales && selfHostedFeatures) return false;
     if (!link.permission) return true;
     if (!user) return false;
     if (link.permission === "primary") return user.isPrimaryAdmin;
