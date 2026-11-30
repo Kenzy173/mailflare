@@ -48,7 +48,7 @@ export function SettingsModal() {
 
 	return (
 		<>
-			<Button type="button" variant="ghost" size="sm" className="max-md:h-10 max-md:w-10 max-md:px-0" onClick={() => router.push(getSettingsHref(pathname, search, "account"), { scroll: false })} aria-label={label} title={label} aria-haspopup="dialog" aria-expanded={open}>
+			<Button type="button" variant="ghost" size="sm" className="max-md:h-11 max-md:w-11 max-md:shrink-0 max-md:px-0" onClick={() => router.push(getSettingsHref(pathname, search, "account"), { scroll: false })} aria-label={label} title={label} aria-haspopup="dialog" aria-expanded={open}>
 				<Settings className="h-5 w-5" />
 			</Button>
 			<Dialog open={open} onOpenChange={(next) => { if (!next) router.replace(getSettingsHref(pathname, search, null), { scroll: false }); }}>

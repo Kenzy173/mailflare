@@ -13,7 +13,7 @@ import { MailboxProvider } from "@/components/mailbox-provider";
 import { MailboxSelector } from "@/components/mailbox-selector";
 import { AgentPanel } from "@/components/agent/agent-panel";
 import { AssistantOpenContext } from "@/components/agent/assistant-open-state";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/design-system";
 import { DnsSkippedBanner } from "@/components/dns-skipped-banner";
 import { LicenseIndicator } from "@/components/license-indicator";
 import { DashboardNav } from "@/components/dashboard-nav";
@@ -74,7 +74,7 @@ export default function DashboardLayout({
                   </SidebarAside>
                   <div className="flex min-h-0 min-w-0 flex-col">
                     <header className="flex h-16 w-full shrink-0 items-center gap-1 pe-2 text-sm md:gap-3 md:pe-4">
-                      <MobileMenuButton className="ml-2" />
+                      <MobileMenuButton className="ms-2" showHomeLink={false} />
                       <MailSearchInput mobileEnd />
                       {/* <Link
                         href="/settings/account"
@@ -85,7 +85,7 @@ export default function DashboardLayout({
                       </Link> */}
                       <LicenseIndicator />
                       <Suspense fallback={null}><SettingsModal /></Suspense>
-                      {assistantEnabled && <Button type="button" variant="ghost" size="sm" className={assistantOpen ? "bg-blue-50 text-blue-700" : "text-neutral-600"} onClick={() => { setAssistantOpen((current) => !current); setAssistantFullSize(false); }} aria-label={assistantOpen ? t("agent.assistant.close") : t("agent.assistant.open")} aria-expanded={assistantOpen} aria-controls="email-assistant-panel"><Sparkles className="h-5 w-5" /></Button>}
+                      {assistantEnabled && <Button type="button" variant="ghost" size="sm" className={clsx("max-md:h-11 max-md:w-11 max-md:shrink-0 max-md:px-0", assistantOpen ? "bg-accent-tint text-accent-strong" : "text-fg-secondary")} onClick={() => { setAssistantOpen((current) => !current); setAssistantFullSize(false); }} aria-label={assistantOpen ? t("agent.assistant.close") : t("agent.assistant.open")} aria-expanded={assistantOpen} aria-controls="email-assistant-panel"><Sparkles className="h-5 w-5" /></Button>}
                       <MailboxSelector />
                     </header>
                     <DnsSkippedBanner />
