@@ -2,7 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ConfirmDialogHost } from "@/components/ui/confirm-dialog";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { clearMailboxClientState } from "@/components/mailbox-provider-utils";
 import { BrandingProvider } from "@/components/branding-provider";
 import type { Branding } from "@/lib/branding/types";
@@ -16,7 +16,17 @@ import { clearCurrentUserCache } from "@/hooks/use-current-user";
 import { AUTH_SESSION_CHANGED_EVENT } from "@/lib/auth/client";
 import type { AuthSessionChangedDetail } from "@/lib/auth/client-types";
 
-export function Providers({ children, initialBranding }: { children: React.ReactNode; initialBranding?: Branding }) {
+const SelfHostedFeaturesContext = createContext(false);
+
+export function useSelfHostedFeatures() {
+	return useContext(SelfHostedFeaturesContext);
+}
+
+export function Providers({
+	children,
+	initialBranding,
+	selfHostedFeatures = false,
+}: { children: React.ReactNode; initialBranding?: Branding; selfHostedFeatures?: boolean }) {
 	const realtime = useMessagePolling();
 
 	const [client] = useState(
@@ -54,7 +64,9 @@ export function Providers({ children, initialBranding }: { children: React.React
 		<QueryClientProvider client={client}>
 			<BrandingProvider initialBranding={initialBranding}>
 				<PwaServiceWorker />
-				{children}
+				<SelfHostedFeaturesContext.Provider value={selfHostedFeatures}>
+					{children}
+				</SelfHostedFeaturesContext.Provider>
 				<ThemeSync />
 				<ConfirmDialogHost />
 				<div role="status" aria-live="polite">

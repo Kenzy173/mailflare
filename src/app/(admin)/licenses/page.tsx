@@ -1,4 +1,7 @@
+import { redirect } from "next/navigation";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { getEnv } from "@/lib/cloudflare";
+import { selfHostedFeaturesEnabled } from "@/lib/licenses/service";
 import { Check, ExternalLink } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,6 +16,8 @@ import { LicenseActivation } from "./license-activation";
 import { LICENSE_PLANS } from "./utils";
 
 export default async function LicensesPage() {
+  if (selfHostedFeaturesEnabled(getEnv())) redirect("/admin");
+
   const t = await getServerTranslator();
   return (
     <div className="space-y-6">

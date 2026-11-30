@@ -3,11 +3,17 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
+import { useSelfHostedFeatures } from "@/components/providers";
 import type { LicenseStatus } from "@/lib/licenses/types";
 import { loadLicenseIndicatorStatus } from "./license-indicator-utils";
 import { LICENSE_STATUS_CHANGED_EVENT } from "@/lib/licenses/constants";
 
 export function LicenseIndicator() {
+	const selfHostedFeatures = useSelfHostedFeatures();
+	return selfHostedFeatures ? null : <LicenseUpgradeLink />;
+}
+
+function LicenseUpgradeLink() {
 	const { t } = useLanguage();
 	const [license, setLicense] = useState<LicenseStatus | null>(null);
 
