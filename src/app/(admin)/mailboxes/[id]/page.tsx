@@ -323,7 +323,7 @@ export default function MailboxSettingsPage() {
                 : t("mailbox.aliasesLoadFailed")}
             </p>
           )}
-          <div className="flex gap-2">
+          <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
             <Input
               value={aliasLocalPart}
               onChange={(event) => setAliasLocalPart(event.target.value)}
@@ -332,9 +332,11 @@ export default function MailboxSettingsPage() {
               disabled={addAlias.isPending}
             />
             <Select
+              aria-label={t("accounts.domain")}
               value={aliasDomainId}
               onChange={(event) => setAliasDomainId(event.target.value)}
-              className="h-10 min-w-0 flex-1 text-sm"
+              containerClassName="min-w-0"
+              className="h-10 min-w-0 text-sm"
               disabled={addAlias.isPending}
             >
               {(aliases.data?.availableDomains ?? []).map((domain) => (
@@ -352,7 +354,7 @@ export default function MailboxSettingsPage() {
               {addAlias.isPending ? t("account.mailboxes.adding") : t("mailbox.addAlias")}
             </Button>
           </div>
-          <div className="flex gap-2">
+          <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
             <Input
               value={aliasLabel}
               onChange={(event) => setAliasLabel(event.target.value)}
