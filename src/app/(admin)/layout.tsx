@@ -56,7 +56,7 @@ export default function DashboardLayout({
           <MailSearchProvider>
           <ShortcutsProvider>
             <RouteTitle />
-          <div className="safe-area grid h-dvh grid-cols-[minmax(0,1fr)] md:grid-cols-[var(--sidebar-width)_minmax(0,1fr)] overflow-hidden bg-[#f6f8fc] transition-[grid-template-columns]" style={{ transitionDuration: "var(--sidebar-transition-duration)" }}>
+          <div className="safe-area grid h-dvh grid-cols-[minmax(0,1fr)] md:grid-cols-[var(--sidebar-width)_minmax(0,1fr)] overflow-hidden bg-canvas transition-[grid-template-columns]" style={{ transitionDuration: "var(--sidebar-transition-duration)" }}>
             <SkipToContent />
             <SidebarAside>
               <div className="h-full">
@@ -70,7 +70,7 @@ export default function DashboardLayout({
                 <LicenseIndicator />
                 <MailboxSelector />
               </header>
-              <main id="main-content" tabIndex={-1} className={clsx("focus:outline-none page-flush min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-tl-3xl px-4 py-5 max-md:rounded-t-3xl md:px-6 md:py-10 lg:px-12", overview ? "max-md:bg-canvas max-md:pb-8" : "max-md:bg-surface max-md:pb-24", mobileTitle && !overview && "max-md:[&_h1]:sr-only")}>
+              <main id="main-content" tabIndex={-1} className={clsx("focus:outline-none min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-tl-3xl px-4 py-5 max-md:rounded-t-3xl md:px-6 md:py-10 lg:px-12", overview ? "max-md:bg-canvas max-md:pb-8" : "page-flush max-md:bg-surface max-md:pb-24", mobileTitle && !overview && "max-md:[&_h1]:sr-only")}>
                 <div className="w-full max-w-3xl">{children}</div>
               </main>
             </div>

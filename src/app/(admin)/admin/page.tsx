@@ -27,7 +27,7 @@ const groups: { titleKey: TranslationKey; sections: AdminSection[] }[] = [
 	{
 		titleKey: "admin.nav.administration",
 		sections: [
-			{ href: "/accounts", titleKey: "admin.nav.accounts", descriptionKey: "admin.section.accounts", icon: Users },
+			{ href: "/accounts", titleKey: "admin.nav.accounts", descriptionKey: "accounts.description", icon: Users },
 			{ href: "/agent", titleKey: "admin.nav.agent", descriptionKey: "admin.section.agent", icon: Bot, permission: "primary" },
 			{ href: "/api-keys", titleKey: "admin.section.apiKeysTitle", descriptionKey: "admin.section.apiKeys", icon: KeyRound, permission: "primary" },
 		],
