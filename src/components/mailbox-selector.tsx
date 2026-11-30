@@ -3,11 +3,10 @@ import { alertDialog, confirmDestructive } from "@/components/ui/confirm-dialog"
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, ChevronDown, LogOut, ShieldCheck, UserPlus, UserRound, UsersRound } from "@/components/icons";
+import { Check, ChevronDown, Info, LogOut, ShieldCheck, UserPlus, UserRound, UsersRound } from "@/components/icons";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useDismissible } from "@/components/use-dismissible";
 import { AppsMenu } from "@/components/apps-menu";
-import { SourceCodeLink } from "@/components/source-code-link";
 import { useLanguage } from "@/components/language-provider";
 import { useSelectedMailbox } from "@/components/mailbox-provider";
 import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
@@ -457,7 +456,10 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 							{t("account.signOut")}
 						</button>
 					</div>
-					<SourceCodeLink className="mt-1 flex min-h-10 items-center rounded-xl px-4 text-sm text-fg-secondary underline underline-offset-2 hover:bg-surface focus-visible:outline-focus md:hidden" />
+					<Link href="/about" prefetch={false} onClick={() => setOpen(false)} className="mt-1 flex min-h-11 items-center gap-3 rounded-xl px-5 text-sm font-medium text-fg-secondary hover:bg-surface focus-visible:outline-focus">
+						<Info size={18} aria-hidden="true" />
+						About
+					</Link>
 				</div>
 			)}
 		</div>

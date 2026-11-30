@@ -40,6 +40,7 @@ export default function DashboardLayout({
 }) {
   const { t } = useLanguage();
   const pathname = usePathname();
+  const overview = pathname === "/admin";
   const requirePrimary = primaryOnlyPrefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
@@ -65,11 +66,11 @@ export default function DashboardLayout({
             </SidebarAside>
             <div className="flex min-h-0 min-w-0 flex-col">
               <header className="z-90 flex h-16 shrink-0 items-center justify-end gap-2 pe-2 md:fixed md:end-4 md:top-2 md:h-auto md:gap-4 md:pe-0">
-                <MobileTopBar title={mobileTitle} />
+                <MobileTopBar title={overview ? t("account.admin") : mobileTitle} />
                 <LicenseIndicator />
                 <MailboxSelector />
               </header>
-              <main id="main-content" tabIndex={-1} className={clsx("focus:outline-none page-flush min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-tl-3xl px-4 py-5 max-md:rounded-t-3xl max-md:bg-surface max-md:pb-24 md:px-6 md:py-10 lg:px-12", mobileTitle && "max-md:[&_h1]:sr-only")}>
+              <main id="main-content" tabIndex={-1} className={clsx("focus:outline-none page-flush min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain rounded-tl-3xl px-4 py-5 max-md:rounded-t-3xl md:px-6 md:py-10 lg:px-12", overview ? "max-md:bg-canvas max-md:pb-8" : "max-md:bg-surface max-md:pb-24", mobileTitle && !overview && "max-md:[&_h1]:sr-only")}>
                 <div className="w-full max-w-3xl">{children}</div>
               </main>
             </div>

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { LanguageProvider } from "@/components/language-provider";
@@ -6,8 +7,6 @@ import { DEFAULT_LOCALE, getDirection } from "@/lib/i18n/utils";
 import { getRequestLocale, loadServerMessages } from "@/lib/i18n/server";
 import { sidebarBootstrapScript } from "@/components/sidebar-state-utils";
 import { themeBootstrapScript } from "@/components/theme-utils";
-import { zLayer } from "@/design-system";
-import { SourceCodeLink } from "@/components/source-code-link";
 import { getEnv } from "@/lib/cloudflare";
 import { selfHostedFeaturesEnabled } from "@/lib/licenses/service";
 import { getHomeBranding } from "./home-server-utils";
@@ -77,8 +76,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 				<LanguageProvider initialLocale={locale} initialMessages={messages}>
 					<Providers initialBranding={branding} selfHostedFeatures={selfHostedFeatures}>{children}</Providers>
 				</LanguageProvider>
-				<footer className={`source-code-footer ${zLayer.menu} bg-surface text-fg-secondary max-md:px-4 max-md:pb-[env(safe-area-inset-bottom)] md:fixed md:bottom-2 md:end-2 md:rounded-md md:border md:border-line`}>
-					<SourceCodeLink className="inline-flex items-center text-xs underline underline-offset-2 focus-visible:outline-focus max-md:min-h-10 md:px-2 md:py-1" />
+				<footer className="public-about-footer safe-area bg-surface text-center">
+					<Link href="/about" prefetch={false} className="inline-flex min-h-11 items-center px-4 text-sm text-fg-secondary hover:underline focus-visible:outline-focus">About</Link>
 				</footer>
 			</body>
 		</html>
