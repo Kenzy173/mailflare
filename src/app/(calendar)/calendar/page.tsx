@@ -484,7 +484,7 @@ export default function CalendarPage() {
               setPickerMonth(startOfMonth(visibleDate));
               setMonthPickerOpen((open) => !open);
             }} className="h-10 max-w-full justify-start gap-1 text-fg-secondary md:gap-2" aria-haspopup="dialog" aria-expanded={monthPickerOpen}>
-              <span className="min-w-0 truncate">{formatUserDate(visibleDate, { month: "long", year: "numeric" })}</span>
+              <span className="min-w-0 truncate">{formatUserDate(visibleDate, { month: mobile ? "short" : "long", year: "numeric" })}</span>
               <ChevronDown className="h-5 w-5 shrink-0 text-fg-muted" />
             </Button>
             {monthPickerOpen && monthPickerPos && createPortal(

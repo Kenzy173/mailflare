@@ -76,8 +76,8 @@ export function DnsSkippedBanner() {
 				<p className="min-w-0 wrap-anywhere">{t("dnsSkipped.warning", { domains: domains.map((domain) => domain.hostname).join(", ") })}</p>
 			</div>
 			{canManage && (
-				<div className="flex shrink-0 flex-wrap items-center gap-2">
-					<Button asChild size="sm" variant="ghost" className="font-semibold underline underline-offset-2">
+				<div className="flex shrink-0 flex-wrap items-center gap-1 md:gap-2">
+					<Button asChild size="sm" variant="ghost" className="font-semibold underline underline-offset-2 max-md:px-2">
 						<Link href="/domains">{t("dnsSkipped.review")}</Link>
 					</Button>
 					<Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void update(true)}>{t("dnsSkipped.recheck")}</Button>

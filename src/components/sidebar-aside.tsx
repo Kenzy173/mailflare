@@ -48,7 +48,7 @@ export function SidebarAside({ children, className }: { children: ReactNode; cla
 	);
 }
 
-export function MobileMenuButton({ className }: { className?: string }) {
+export function MobileMenuButton({ className, showHomeLink = true }: { className?: string; showHomeLink?: boolean }) {
 	const { t } = useLanguage();
 	const branding = useBranding();
 	const { mobile, mobileOpen, toggle } = useSidebar();
@@ -58,9 +58,9 @@ export function MobileMenuButton({ className }: { className?: string }) {
 			<Button type="button" size="icon" variant="ghost" data-mobile-menu onClick={toggle} aria-label={t("navigation.openMenu")} aria-expanded={mobileOpen} className={clsx("flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg-secondary md:hidden", className)}>
 				<Menu size={20} />
 			</Button>
-			<Link href="/inbox" aria-label={t("navigation.inbox")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-canvas-hover md:hidden">
+			{showHomeLink && <Link href="/inbox" aria-label={t("navigation.inbox")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-canvas-hover md:hidden">
 				<img src={branding.iconUrl} height={28} width={28} alt="" />
-			</Link>
+			</Link>}
 		</>
 	);
 }

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
-import { Select } from "@/components/ui/select";
+import { Button, Select } from "@/design-system";
+import { cn } from "@/lib/utils";
 import { DmarcTab } from "./DmarcTab";
 import { MtaStsTab } from "./MtaStsTab";
 import { SettingsPanel } from "./SettingsPanel";
@@ -45,13 +46,13 @@ export default function DeliverabilityPage() {
 					{domains.map((domain) => <option key={domain.id} value={domain.id}>{domain.hostname}</option>)}
 				</Select>
 			</div>
-			<div role="tablist" aria-label={t("dmarc.tabs.label")} className="flex gap-2 border-b border-neutral-200" onKeyDown={(event) => {
+			<div role="tablist" aria-label={t("dmarc.tabs.label")} className="grid grid-cols-2 gap-x-2 gap-y-1 border-b border-line sm:flex sm:flex-wrap" onKeyDown={(event) => {
 				if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
 				const next = TABS[(TABS.indexOf(tab) + (event.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
 				setTab(next);
 				document.getElementById(`deliverability-tab-${next}`)?.focus();
 			}}>
-				{TABS.map((id) => <button key={id} id={`deliverability-tab-${id}`} type="button" role="tab" aria-selected={tab === id} aria-controls={`deliverability-panel-${id}`} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)} className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${tab === id ? "border-blue-600 text-blue-700" : "border-transparent text-neutral-600 hover:text-neutral-900"}`}>{t(`dmarc.tab.${id}`)}</button>)}
+				{TABS.map((id) => <Button key={id} id={`deliverability-tab-${id}`} type="button" role="tab" size="icon" variant="ghost" aria-selected={tab === id} aria-controls={`deliverability-panel-${id}`} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)} className={cn("min-h-10 min-w-0 whitespace-normal rounded-none border-b-2 px-2 py-2 text-center wrap-anywhere sm:px-3", tab === id ? "border-accent text-accent-strong" : "border-transparent text-fg-secondary hover:text-fg")}>{t(`dmarc.tab.${id}`)}</Button>)}
 			</div>
 			{tab === "reports" && domainId && <div role="tabpanel" id="deliverability-panel-reports" aria-labelledby="deliverability-tab-reports"><DmarcTab key={domainId} domainId={domainId} /></div>}
 			{tab === "tls" && domainId && <div role="tabpanel" id="deliverability-panel-tls" aria-labelledby="deliverability-tab-tls"><TlsTab key={domainId} domainId={domainId} /></div>}

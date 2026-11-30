@@ -158,13 +158,13 @@ export default async function HomePage() {
                     {heroMessages.map((message) => (
                       <div
                         key={message.sender}
-                        className="grid min-h-14 grid-cols-[28px_minmax(112px,180px)_1fr_auto] items-center gap-3 px-5 text-sm hover:bg-[#f2f6fc]"
+                        className="grid min-h-14 grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-x-2 gap-y-1 px-3 py-2 text-sm hover:bg-canvas-hover sm:grid-cols-[1.25rem_minmax(0,1fr)_minmax(0,1fr)_auto] sm:gap-x-3 sm:px-5"
                       >
                         <message.icon className="h-4 w-4 text-neutral-300" />
                         <span className="truncate font-semibold text-neutral-900">
                           {message.sender}
                         </span>
-                        <span className="truncate text-neutral-600">
+                        <span className="col-start-2 truncate text-fg-secondary sm:col-start-auto">
                           <span className="font-medium text-neutral-900">
                             {t(message.subjectKey)}
                           </span>
@@ -173,7 +173,7 @@ export default async function HomePage() {
                             - {t(message.previewKey)}
                           </span>
                         </span>
-                        <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                        <span className="col-start-2 w-fit max-w-full wrap-anywhere rounded-full bg-accent-tint px-2.5 py-1 text-xs font-semibold text-accent-strong sm:col-start-auto">
                           {t(message.badgeKey)}
                         </span>
                       </div>

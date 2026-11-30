@@ -58,7 +58,7 @@ export default function CalendarLayout({ children }: { children: React.ReactNode
                 <SidebarAside className="md:hidden"><CalendarMobileUpcoming /></SidebarAside>
                 <div className="flex min-h-0 min-w-0 flex-col">
                   <header className="flex h-16 w-full shrink-0 items-center gap-3 pe-4 text-sm max-md:h-auto max-md:flex-wrap max-md:gap-x-1 max-md:gap-y-2 max-md:pb-2 max-md:pe-2 max-md:pt-1">
-                    <MobileMenuButton className="ml-1" />
+                    <MobileMenuButton className="ms-1" showHomeLink={false} />
                     <CalendarLogoBlock />
                     <div className="min-w-0 flex-1 basis-0 md:hidden"><div className="relative w-fit max-w-full"><Select aria-label={t("calendar.sectionLabel")} value={pathname === "/booking" ? "/booking" : "/calendar"} onChange={(event) => router.push(event.target.value)} containerClassName="contents" className="h-8 w-auto max-w-full rounded-full bg-white pl-3 pr-2 text-sm font-medium text-neutral-700"><option value="/booking">{t("calendar.bookings")}</option><option value="/calendar">{t("calendar.calendar")}</option></Select></div></div>
                     <div className="flex min-w-0 flex-1 items-center gap-3 md:overflow-x-auto max-md:contents">
