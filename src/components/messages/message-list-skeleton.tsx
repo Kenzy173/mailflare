@@ -26,7 +26,7 @@ export function MessageListSkeleton({ compact }: MessageListSkeletonProps) {
 							<Skeleton className={`h-4 ${row.sender}`} />
 							<Skeleton className="h-3 w-10 shrink-0" />
 						</div>
-						<div className="mt-1 flex h-5 items-center">
+						<div className="mt-1 flex h-5 items-center max-md:h-6">
 							<Skeleton className={`h-3.5 ${row.subject}`} />
 						</div>
 						<div className="mt-0.5 flex h-5 items-center">

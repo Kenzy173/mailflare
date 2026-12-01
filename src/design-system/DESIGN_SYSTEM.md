@@ -40,11 +40,13 @@ Use as `bg-*`, `text-*`, `border-*`, `divide-*`, `ring-*`, `outline-*`. Dark mod
 | --- | --- | --- |
 | Spacing | 0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12 | `gap-3 px-4 py-3` |
 | Radius | `md` fields, `lg` menus and alerts, `xl` buttons and info rows, `2xl`/`3xl` panels, `full` | `rounded-3xl` |
-| Type | `xs`–`3xl`; `font-medium`, `font-semibold` | `text-sm font-medium` |
+| Type | `caption`, `xs`–`3xl`; `font-medium`, `font-semibold` | `text-sm font-medium` |
 | Shadow | `sm`, `lg`, `xl`, `2xl` | `shadow-lg` |
 | Breakpoints | `sm`, `md`, `lg`, `max-md`, `max-sm`; phones are below 768px | `max-md:hidden` |
 | Motion | `duration-200`, `duration-300`; `easeEmphasized` | `transition-colors duration-200` |
 | Layers | `zLayer.menu`, `menuRaised`, `menuTop`, `tooltip`, `select`, `confirm` | `cn(zLayer.menu, "…")` |
+
+On phones, `text-sm` is 16px with a 24px line height and `text-xs` is 14px with a 20px line height. Use `text-caption` (12px on phones) for compact metadata such as message timestamps.
 
 ## Primitives
 

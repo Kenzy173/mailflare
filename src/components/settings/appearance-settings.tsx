@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { useLanguage } from "@/components/language-provider";
 import type { TranslationKey } from "@/lib/i18n/types";
-import { Select } from "@/components/ui/select";
+import { Select } from "@/design-system";
 import {
 	isThemePreference,
 	readThemePreference,
@@ -31,17 +31,17 @@ export function AppearanceSettings() {
 
 	return (
 		<label className="flex flex-wrap items-start gap-3 rounded-lg bg-surface-subtle p-3">
-			<span className="min-w-0 flex-1 basis-32 wrap-anywhere">
+			<span className="min-w-0 flex-1 basis-32 wrap-anywhere max-md:basis-full">
 				<span className="block text-sm font-medium text-fg">{t("settings.theme.label")}</span>
 				<span className="mt-1 block text-sm text-fg-muted">
 					{t("settings.theme.description")}
 				</span>
 			</span>
 			<Select
-				containerClassName="min-w-0 max-w-full"
+				containerClassName="min-w-0 max-w-full max-md:w-full"
 				value={preference}
 				aria-label={t("settings.theme.label")}
-				className="py-1.5 text-sm text-fg"
+				className="py-1.5 text-sm text-fg max-md:min-h-11"
 				onChange={(event) => {
 					const next = event.target.value;
 					if (!isThemePreference(next)) return;

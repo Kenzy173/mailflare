@@ -1,11 +1,9 @@
 "use client";
 
-import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 import { loadComposePreferences, updateComposePreferences } from "@/components/compose/compose-preferences-utils";
 import { useLanguage } from "@/components/language-provider";
-import { Select } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
+import { Select, Skeleton, Switch } from "@/design-system";
 import { DEFAULT_UNDO_SEND_SECONDS, UNDO_SEND_OPTIONS, parseUndoSendSeconds } from "@/lib/compose/compose-utils";
 import type { ComposePreferences } from "@/lib/compose/types";
 
@@ -63,16 +61,16 @@ export function ComposeDefaultsSettings() {
 				/>}
 			</label>
 			<div className="flex flex-wrap items-start gap-3 rounded-lg bg-surface-subtle p-3">
-				<span className="min-w-0 flex-1 basis-32 wrap-anywhere">
+				<span className="min-w-0 flex-1 basis-32 wrap-anywhere max-md:basis-full">
 					<label htmlFor="compose-undo-send" className="block text-sm font-medium text-fg">{t("settings.compose.undoTitle")}</label>
 					<span className="mt-1 block text-sm text-fg-muted">{t("settings.compose.undoDescription")}</span>
 				</span>
-				{loading ? <Skeleton className="h-9 w-32 max-w-full" /> : <Select
-					containerClassName="min-w-0 max-w-full"
+				{loading ? <Skeleton className="h-9 w-32 max-w-full max-md:h-11 max-md:w-full" /> : <Select
+					containerClassName="min-w-0 max-w-full max-md:w-full"
 					id="compose-undo-send"
 					value={String(preferences.undoSendSeconds)}
 					disabled={loading || saving}
-					className="py-1.5 text-sm text-fg"
+					className="py-1.5 text-sm text-fg max-md:min-h-11"
 					onChange={(event) => {
 						const undoSendSeconds = parseUndoSendSeconds(event.target.value);
 						if (undoSendSeconds !== null) change({ undoSendSeconds });

@@ -238,7 +238,7 @@ export function ConversationMessageCard({
 								)}
 							</div>
 							{!expanded && (
-								<span className={clsx(!locallyRead ? "font-semibold" : "text-neutral-500", "block truncate text-[13px]")}>{message.snippet || t("thread.noPreview")}</span>
+								<span className={clsx(!locallyRead ? "font-semibold" : "text-neutral-500", "block truncate text-xs md:text-[13px]")}>{message.snippet || t("thread.noPreview")}</span>
 							)}
 							<span className={clsx("flex items-center gap-2 text-xs sm:hidden", locallyRead ? "font-normal text-neutral-500" : "font-semibold text-neutral-700")}>
 								{attachments.length > 0 && <Paperclip className="h-3.5 w-3.5" aria-label={t("thread.attachmentCount", { count: attachments.length })} />}
