@@ -52,6 +52,7 @@ const ACTION_ICONS = {
 
 export function DomainRouting({ domain }: DomainRoutingProps = {}) {
 	const headerClass = useSettingsHeaderClass();
+	const compact = !!domain || !!headerClass;
 	const { t } = useLanguage();
 	const qc = useQueryClient();
 	const { selectedMailbox, isLoading: isMailboxLoading } = useSelectedMailbox();
@@ -142,11 +143,11 @@ export function DomainRouting({ domain }: DomainRoutingProps = {}) {
 	const loading = (!domain && isMailboxLoading) || rules.isLoading;
 
 	return (
-		<div data-admin-routing={domain ? "" : undefined} className="space-y-5">
+		<div data-admin-routing={compact ? "" : undefined} className="space-y-5">
 			<div className={cn("flex flex-wrap items-end justify-between gap-3", headerClass)}>
 				<div>
 					<div className="flex items-center gap-2">
-						<h2 className={domain ? "text-base font-semibold text-fg" : "text-2xl font-semibold"}>{t("routing.title")}</h2>
+						<h2 className={compact ? "text-base font-semibold text-fg" : "text-2xl font-semibold"}>{t("routing.title")}</h2>
 						<Tooltip label={t("routing.about")}>
 							<Button type="button" variant="ghost" size="icon" aria-label={t("routing.aboutLabel")} className="size-8 text-fg-muted">
 								<Info className="size-4" aria-hidden="true" />
@@ -169,7 +170,7 @@ export function DomainRouting({ domain }: DomainRoutingProps = {}) {
 					</CardContent>
 				</Card>
 			) : (
-				<div className={domain ? "divide-y divide-line-subtle overflow-hidden rounded-xl border border-line bg-surface" : "space-y-1 overflow-hidden rounded-3xl"}>
+				<div className={compact ? "divide-y divide-line-subtle overflow-hidden rounded-xl border border-line bg-surface" : "space-y-1 overflow-hidden rounded-3xl"}>
 					{(remove.error ?? toggle.error) && (
 						<p role="alert" className="bg-white px-6 py-3 text-sm text-red-600">{(remove.error ?? toggle.error)?.message}</p>
 					)}

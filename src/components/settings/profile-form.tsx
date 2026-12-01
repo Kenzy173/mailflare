@@ -128,7 +128,7 @@ export function ProfileForm({
   }
 
   if (!isLoading && !selectedMailbox) {
-    return <p className="rounded-t-3xl rounded-b-lg bg-white p-6 text-sm text-neutral-500">{t("settings.signature.selectInbox")}</p>;
+    return <p className="py-4 text-sm text-fg-muted">{t("settings.signature.selectInbox")}</p>;
   }
 
   const loading = isLoading || !selectedMailbox;
@@ -139,9 +139,9 @@ export function ProfileForm({
     <>
       <form
         onSubmit={onProfileSubmit}
-        className="space-y-6 rounded-b-lg rounded-t-3xl bg-white p-6"
+        className="space-y-4 py-4"
       >
-        {loading ? <Skeleton className="h-16 w-full rounded-2xl" /> : <InboxSwitcher />}
+        {loading ? <Skeleton className="h-12 w-full rounded-lg" /> : <InboxSwitcher />}
         <div className="flex items-center gap-4">
           {selectedMailbox && !isLoading ? (
             <ProfileAvatarForm
@@ -154,10 +154,10 @@ export function ProfileForm({
             <Skeleton className="h-20 w-20 rounded-full" />
           )}
           <div>
-            <p className="text-sm font-medium text-neutral-900">
+            <p className="text-sm font-medium text-fg">
               {t("settings.profile.pictureTitle")}
             </p>
-            <p className="mt-1 text-sm text-neutral-500">
+            <p className="mt-1 text-sm text-fg-muted">
               {t("settings.profile.pictureDescription")}
             </p>
           </div>
@@ -184,11 +184,11 @@ export function ProfileForm({
             type="email"
             readOnly
             aria-readonly="true"
-            className="bg-neutral-50"
+            className="bg-surface-subtle"
           />}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Button
             type="submit"
             disabled={loading || !canManage || savingProfile || name.trim() === savedName}
@@ -196,20 +196,20 @@ export function ProfileForm({
             {savingProfile ? t("common.saving") : t("settings.profile.save")}
           </Button>
           {profileStatus && (
-            <p className="text-sm text-neutral-500">{profileStatus}</p>
+            <p role="status" className="text-sm text-fg-muted">{profileStatus}</p>
           )}
         </div>
       </form>
 
       {isPrimary && <form
         onSubmit={onRecoverySubmit}
-        className="space-y-4 rounded-lg bg-white p-6"
+        className="space-y-4 py-4"
       >
         <div>
-          <h3 className="text-lg font-semibold text-neutral-900">
+          <h3 className="text-base font-semibold text-fg">
             {t("settings.profile.recoveryTitle")}
           </h3>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-fg-muted">
             {t("settings.profile.recoveryDescription")}
           </p>
         </div>
@@ -224,7 +224,7 @@ export function ProfileForm({
             placeholder="recovery@example.com"
           />}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Button
             type="submit"
             disabled={savingRecovery || resetEmail.trim() === savedResetEmail}
@@ -232,7 +232,7 @@ export function ProfileForm({
             {savingRecovery ? t("common.saving") : t("settings.profile.saveRecovery")}
           </Button>
           {recoveryStatus && (
-            <p className="text-sm text-neutral-500">{recoveryStatus}</p>
+            <p role="status" className="text-sm text-fg-muted">{recoveryStatus}</p>
           )}
         </div>
       </form>}

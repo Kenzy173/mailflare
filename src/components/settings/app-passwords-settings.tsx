@@ -122,28 +122,28 @@ export function AppPasswordsSettings() {
 
 	return (
 		<div className="space-y-6">
-			<p className="text-sm text-neutral-500">{t("appPasswords.description")}</p>
+			<p className="text-sm text-fg-muted">{t("appPasswords.description")}</p>
 			{created ? (
-				<div className="space-y-3 rounded-2xl bg-neutral-50 p-4">
-					<h2 className="text-sm font-semibold text-neutral-900">{t("appPasswords.createdTitle")}</h2>
+				<div className="space-y-3 rounded-lg bg-surface-subtle p-4">
+					<h2 className="text-sm font-semibold text-fg">{t("appPasswords.createdTitle")}</h2>
 					<Field label={t("emailClients.server")} value={server} onCopy={copy} copied={copied} />
 					<Field label={t("emailClients.username")} value={created.username || t("emailClients.anyValue")} onCopy={copy} copied={copied} />
 					<Field label={t("emailClients.passwordApiKey")} value={groupAppPassword(created.key)} copyValue={created.key} onCopy={copy} copied={copied} mono />
 					{qr && createdKey && (
-						<div className="flex flex-col items-center gap-2 rounded-xl bg-white p-4">
+						<div className="flex flex-col items-center gap-2 rounded-lg border border-line bg-surface p-3">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
 							<img src={qr} alt={t("emailClients.qrAlt")} width={240} height={240} />
-							<p className="text-center text-xs text-neutral-500">{t("emailClients.qrHint")}</p>
+							<p className="text-center text-xs text-fg-muted">{t("emailClients.qrHint")}</p>
 						</div>
 					)}
-					<p className="text-xs text-neutral-500">{t("appPasswords.shownOnce")}</p>
-					{created.protocols.includes("jmap") && <p className="text-xs text-neutral-500">{t("appPasswords.jmapDiscovery", { url: `${server}/.well-known/jmap` })}</p>}
+					<p className="text-xs text-fg-muted">{t("appPasswords.shownOnce")}</p>
+					{created.protocols.includes("jmap") && <p className="text-xs text-fg-muted">{t("appPasswords.jmapDiscovery", { url: `${server}/.well-known/jmap` })}</p>}
 					<Button type="button" variant="outline" onClick={() => { setCreated(null); setQr(null); }}>{t("common.done")}</Button>
 				</div>
 			) : (
 				<form onSubmit={(event) => { event.preventDefault(); setConfirming(true); }} className="space-y-4">
 					<div className="flex flex-wrap items-end gap-3">
-						<div className="min-w-56 flex-1 space-y-2">
+						<div className="min-w-0 flex-1 basis-48 space-y-2">
 							<Label htmlFor="app-password-name">{t("emailClients.deviceName")}</Label>
 							<Input id="app-password-name" value={name} maxLength={100} onChange={(event) => setName(event.target.value)} placeholder={t("emailClients.devicePlaceholder")} />
 						</div>
@@ -162,7 +162,7 @@ export function AppPasswordsSettings() {
 									{protocolLabel(protocol)}
 								</label>
 							))}
-							{protocols.length === 0 && <p role="alert" className="text-sm text-red-600">{t("appPasswords.chooseProtocol")}</p>}
+							{protocols.length === 0 && <p role="alert" className="text-sm text-danger">{t("appPasswords.chooseProtocol")}</p>}
 						</fieldset>
 					)}
 					{mailboxScoped && (
@@ -171,7 +171,7 @@ export function AppPasswordsSettings() {
 							{isLoading ? (
 								<Skeleton className="h-5 w-56" />
 							) : mailboxes.length === 0 ? (
-								<p className="text-sm text-neutral-500">{t("apiKeys.noMailboxes")}</p>
+								<p className="text-sm text-fg-muted">{t("apiKeys.noMailboxes")}</p>
 							) : (
 								mailboxes.map((mailbox) => (
 									<label key={mailbox.id} className="flex items-center gap-3 text-sm">
@@ -180,32 +180,32 @@ export function AppPasswordsSettings() {
 									</label>
 								))
 							)}
-							<p className="text-xs text-neutral-500">{t("emailClients.aliasLimit", { max: MAX_KEY_MAILBOXES })}</p>
+							<p className="text-xs text-fg-muted">{t("emailClients.aliasLimit", { max: MAX_KEY_MAILBOXES })}</p>
 						</fieldset>
 					)}
 				</form>
 			)}
-			{error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+			{error && <p role="alert" className="text-sm text-danger">{error}</p>}
 
-			<section aria-labelledby="app-passwords-list-title" className="space-y-3">
-				<h2 id="app-passwords-list-title" className="text-sm font-semibold text-neutral-900">{t("appPasswords.listTitle")}</h2>
+			<section aria-labelledby="app-passwords-list-title" className="space-y-3 border-t border-line-subtle pt-4">
+				<h2 id="app-passwords-list-title" className="text-sm font-semibold text-fg">{t("appPasswords.listTitle")}</h2>
 				{loadFailed ? (
-					<p role="alert" className="text-sm text-red-600">{t("appPasswords.loadFailed")}</p>
+					<p role="alert" className="text-sm text-danger">{t("appPasswords.loadFailed")}</p>
 				) : !list ? (
 					<Skeleton className="h-16 w-full rounded-2xl" />
 				) : list.appPasswords.length === 0 ? (
-					<p className="text-sm text-neutral-500">{t("appPasswords.empty")}</p>
+					<p className="text-sm text-fg-muted">{t("appPasswords.empty")}</p>
 				) : (
-					<ul className="divide-y divide-neutral-100 rounded-2xl bg-neutral-50">
+					<ul className="divide-y divide-line-subtle rounded-lg bg-surface-subtle">
 						{list.appPasswords.map((item) => (
-							<li key={item.id} className="flex items-center gap-3 p-4">
-								<KeyRound className="h-5 w-5 shrink-0 text-neutral-500" aria-hidden="true" />
+							<li key={item.id} className="flex flex-wrap items-start gap-3 p-3">
+								<KeyRound className="h-5 w-5 shrink-0 text-fg-muted" aria-hidden="true" />
 								<div className="min-w-0 flex-1">
-									<p className="truncate text-sm font-medium text-neutral-900">{item.name}</p>
-									<p className="text-sm text-neutral-500">
+									<p className="wrap-anywhere text-sm font-medium text-fg">{item.name}</p>
+									<p className="text-sm text-fg-muted">
 										{item.legacy ? t("appPasswords.legacyJmap") : item.protocols.map(protocolLabel).join(", ")}
 									</p>
-									<p className="text-sm text-neutral-500">
+									<p className="text-sm text-fg-muted">
 										{t("apiKeys.createdOn", { date: formatUserDate(item.createdAt, { dateStyle: "short" }) })} · {lastUsed(item)}
 									</p>
 								</div>
@@ -238,7 +238,7 @@ function Field({ label, value, copyValue, onCopy, copied, mono }: { label: strin
 	const { t } = useLanguage();
 	return (
 		<div className="flex items-center gap-3">
-			<span className="w-36 shrink-0 text-xs font-medium uppercase tracking-wide text-neutral-500">{label}</span>
+			<span className="w-36 shrink-0 text-xs font-medium uppercase tracking-wide text-fg-muted">{label}</span>
 			<code className={`min-w-0 flex-1 truncate rounded-md bg-white px-2 py-1 text-sm ${mono ? "font-mono" : "font-sans"}`}>{value}</code>
 			<Button type="button" variant="ghost" size="sm" onClick={() => onCopy(label, copyValue ?? value)} aria-label={t("common.copyLabel", { label })}>
 				<Copy className="h-4 w-4" />

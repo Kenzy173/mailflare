@@ -1,23 +1,17 @@
-import { PageHeading } from "@/components/page-heading";
+"use client";
+
+import { useLanguage } from "@/components/language-provider";
+import { SettingsHeading } from "@/components/settings/settings-heading";
 import { InboxRules } from "@/components/settings/inbox-rules";
 import { DomainRouting } from "@/components/settings/domain-routing/domain-routing";
 
 export default function SettingsRulesPage() {
+	const { t } = useLanguage();
 	return (
-		<div className="space-y-8">
-			<PageHeading labelKey="settings.nav.rules" />
-			{/* <div>
-				<h1 className="text-2xl md:text-3xl font-medium text-neutral-900">Rules</h1>
-				<p className="mt-1 text-sm text-neutral-500">
-					Rules for the selected inbox.
-				</p>
-			</div> */}
-			<div>
-				<DomainRouting />
-			</div>
-			<div className="py-6">
-				<InboxRules />
-			</div>
+		<div className="space-y-6">
+			<SettingsHeading title={t("settings.nav.rules")} />
+			<DomainRouting />
+			<InboxRules />
 		</div>
 	);
 }

@@ -106,7 +106,7 @@ export function PasswordSettings() {
 		}
 	}
 
-	if (!status && loadFailed) return <p role="alert" className="text-sm text-neutral-500">{t("settings.password.failed")}</p>;
+	if (!status && loadFailed) return <p role="alert" className="text-sm text-fg-muted">{t("settings.password.failed")}</p>;
 	// Most accounts have a password, so that form shows while the status loads; its buttons wait for it.
 	const passwordSet = status?.passwordSet ?? true;
 	const hasPasskeys = !status || status.passkeys.length > 0;
@@ -140,12 +140,12 @@ export function PasswordSettings() {
 						</Button>
 					</div>
 					{!status ? null : !hasPasskeys ? (
-						<p className="text-xs leading-5 text-neutral-500">{t("passkey.addBeforeRemovingPassword")}</p>
+						<p className="text-xs leading-5 text-fg-muted">{t("passkey.addBeforeRemovingPassword")}</p>
 					) : (
 						// Without a second step the password is the weakest factor, so the
 						// passkey-only account is the better one.
 						!status.requireSecondFactor && (
-							<p className="text-xs leading-5 text-neutral-500">{t("passkey.removePasswordRecommended")}</p>
+							<p className="text-xs leading-5 text-fg-muted">{t("passkey.removePasswordRecommended")}</p>
 						)
 					)}
 				</form>
@@ -162,7 +162,7 @@ export function PasswordSettings() {
 						setPending("set");
 					}}
 				>
-					<p className="text-sm text-neutral-500">{t("passkey.noPassword")}</p>
+					<p className="text-sm text-fg-muted">{t("passkey.noPassword")}</p>
 					<div className="space-y-2">
 						<Label htmlFor="setPassword">{t("settings.password.new")}</Label>
 						<Input id="setPassword" type="password" autoComplete="new-password" minLength={8} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required />
@@ -178,8 +178,8 @@ export function PasswordSettings() {
 				</form>
 			)}
 
-			{message && <p role="status" className="text-sm text-neutral-500">{message}</p>}
-			{error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+			{message && <p role="status" className="text-sm text-fg-muted">{message}</p>}
+			{error && <p role="alert" className="text-sm text-danger">{error}</p>}
 
 			<Dialog open={confirmRemove} onOpenChange={setConfirmRemove}>
 				<DialogContent className="sm:max-w-[440px]">
@@ -187,7 +187,7 @@ export function PasswordSettings() {
 						<DialogTitle>{t("passkey.removePasswordTitle")}</DialogTitle>
 						<DialogDescription>{t("passkey.removePasswordDescription")}</DialogDescription>
 					</DialogHeader>
-					<p className="mb-4 text-sm leading-6 text-neutral-500">{t("passkey.lostAllHint")}</p>
+					<p className="mb-4 text-sm leading-6 text-fg-muted">{t("passkey.lostAllHint")}</p>
 					<div className="flex justify-end gap-2">
 						<Button type="button" variant="outline" onClick={() => setConfirmRemove(false)}>
 							{t("common.cancel")}

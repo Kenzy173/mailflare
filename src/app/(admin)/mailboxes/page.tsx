@@ -296,7 +296,7 @@ export default function MailboxesPage() {
 												{getMailboxName(mailboxWithHostname)}
 											</span>
 										</span>
-										<span className="block truncate no-font-mono text-sm text-fg-muted">
+										<span className="block truncate text-sm text-fg-muted">
 											{getMailboxAddress(mailboxWithHostname)}
 										</span>
 									</span>

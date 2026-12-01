@@ -3,22 +3,11 @@
 import { SettingsHeading } from "@/components/settings/settings-heading";
 import type { FormEvent } from "react";
 import { useMemo, useState } from "react";
-import { Folder, Server, Upload } from "@/components/icons";
+import { ChevronDown, Upload } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import type { TranslationKey } from "@/lib/i18n/types";
 import { useSelectedMailbox } from "@/components/mailbox-provider";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import { Button, Checkbox, Input, Label, Panel, Select } from "@/design-system";
 import { ImportJobs } from "@/components/settings/import-jobs";
 import { importMessageFiles } from "@/components/settings/import-messages-utils";
 import { TakeoutDataImport } from "@/components/settings/takeout-data-import";
@@ -73,7 +62,6 @@ export default function SettingsImportPage() {
   const [activeTab, setActiveTab] = useState<ImportTab>("file");
   const [selectedSections, setSelectedSections] =
     useState<ImportSourceSection[]>(defaultSections);
-  const [sourceDropdownOpen, setSourceDropdownOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [fileStarted, setFileStarted] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -190,308 +178,276 @@ export default function SettingsImportPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="sr-only">{t("settings.nav.import")}</h1>
-      {/* <div>
-        <h1 className="text-2xl md:text-3xl font-medium text-neutral-900">Import</h1>
-        <p className="mt-1 text-sm text-neutral-500">
-          Move mail from selected source sections into the matching sections of
-          the current mailbox.
-        </p>
-      </div> */}
+      <SettingsHeading title={t("importPage.title")} description={t("importPage.description")} />
 
       <ImportJobs refreshKey={jobsRefresh} />
 
-      <section className="space-y-4">
-        <SettingsHeading title={t("importPage.title")} description={t("importPage.description")} />
-        <div className="space-y-1 overflow-hidden rounded-3xl">
-          <CardContent className="space-y-6 rounded-b-lg rounded-t-3xl bg-white p-6">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="import-source">{t("importPage.source")}</Label>
-              <Select
-                id="import-source"
-                value={activeTab}
-                onChange={(event) =>
-                  setActiveTab(event.target.value as ImportTab)
-                }
-                className="text-sm w-full py-2"
-                // className="h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-900 shadow-sm shadow-neutral-200/50 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              >
-                <option value="file">{t("importPage.backupFile")}</option>
-                <option value="imap">{t("importPage.imap")}</option>
-                <option value="takeout">{t("importPage.takeout")}</option>
-                <option value="takeoutData">{t("importPage.takeoutData")}</option>
-              </Select>
-            </div>
-            {activeTab === "takeout" ? (
-              <TakeoutImport />
-            ) : activeTab === "takeoutData" ? (
-              <TakeoutDataImport />
-            ) : (
-            <>
-            <div className="space-y-2">
-              <Label>{t("importPage.chooseSections")}</Label>
-
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setSourceDropdownOpen((open) => !open)}
-                  className="flex w-full items-center justify-between rounded-md border border-neutral-200 bg-white px-3 py-2 text-left text-sm shadow-sm shadow-neutral-200/50"
-                >
-                  <label className="flex-1">{t("importPage.selected")}</label>
-                  <span className="truncate">{sourceSummary}</span>
-                  <span className="text-neutral-500 px-2">▾</span>
-                </button>
-                {sourceDropdownOpen && (
-                  <div className="absolute z-20 mt-2 w-full rounded-xl border border-neutral-200 bg-white p-2 shadow-lg">
-                    {importSourceOptions.map((option) => (
-                      <label
-                        key={option.value}
-                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50"
-                      >
-                        <Checkbox
-                          checked={selectedSections.includes(option.value)}
-                          onChange={(event) =>
-                            toggleSection(option.value, event.target.checked)
-                          }
-                        />
-                        {t(SECTION_LABEL_KEYS[option.value])}
-                      </label>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {/* <p className="text-xs leading-5 text-neutral-500">
-            Select Folders to import every source IMAP folder into matching
-            Mailflare folders.
-          </p> */}
-            </div>
-
-            {activeTab === "file" ? (
-              <>
-                <form onSubmit={onFileSubmit} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="import-files">{t("importPage.selectFile")}</Label>
-                    <Input
-                      id="import-files"
-                      type="file"
-                      accept=".eml,.mbox,.mbx,message/rfc822,application/mbox"
-                      multiple
-                      onChange={(event) =>
-                        setFiles(Array.from(event.target.files ?? []))
-                      }
-                      className="block w-full rounded-md border border-neutral-200 bg-white px-3 py-1 text-sm shadow-sm shadow-neutral-200/50 file:mr-3 file:rounded-md file:border-0 file:bg-neutral-100 file:px-3 file:py-1.5 file:text-sm file:font-medium"
-                    />
-                    <p className="text-xs leading-5 text-neutral-500">
-                      {t("importPage.fileHint", { section: sourceLabel(fileImportSource) })}
-                    </p>
-                  </div>
-                  {selectedSections.includes("others") && (
-                    <p className="rounded-lg border border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-700">
-                      {t("importPage.othersNote")}
-                    </p>
-                  )}
-                  <Button
-                    type="submit"
-                    disabled={
-                      !selectedMailbox ||
-                      selectedSources.length === 0 ||
-                      files.length === 0 ||
-                      fileLoading
-                    }
-                  >
-                    {fileLoading ? t("import.importing") : t("importPage.importFiles")}
-                  </Button>
-                  {fileProgress && (
-                    <div
-                      className="space-y-1 text-xs text-neutral-500"
-                      aria-live="polite"
-                    >
-                      <div className="flex justify-between">
-                        <span>{fileProgress.label}</span>
-                        <span>{fileProgress.completed}%</span>
-                      </div>
-                      <div className="h-1.5 overflow-hidden rounded-full bg-neutral-100">
-                        <div
-                          className="h-full bg-blue-600 transition-[width]"
-                          style={{ width: `${fileProgress.completed}%` }}
-                        />
-                      </div>
-                    </div>
-                  )}
-                  {fileStarted && (
-                    <p className="rounded-lg border border-green-100 bg-green-50 px-4 py-3 text-sm text-green-700">
-                      {t("importJobs.started")}
-                    </p>
-                  )}
-                  {fileError && (
-                    <p className="rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
-                      {fileError}
-                    </p>
-                  )}
-                </form>
-              </>
-            ) : (
-              <>
-                <form onSubmit={onImapSubmit} className="space-y-4">
-                  <div className="grid gap-3 md:grid-cols-[1fr_110px]">
-                    <div className="space-y-2">
-                      <Label htmlFor="imap-host">{t("importPage.host")}</Label>
-                      <Input
-                        id="imap-host"
-                        value={imapForm.host}
-                        onChange={(event) =>
-                          setImapForm({ ...imapForm, host: event.target.value })
-                        }
-                        placeholder="imap.gmail.com"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="imap-port">{t("importPage.port")}</Label>
-                      <Input
-                        id="imap-port"
-                        type="number"
-                        value={imapForm.port}
-                        onChange={(event) =>
-                          setImapForm({ ...imapForm, port: event.target.value })
-                        }
-                      />
-                    </div>
-                  </div>
-                  <div className="grid gap-3 md:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="imap-username">{t("importPage.username")}</Label>
-                      <Input
-                        id="imap-username"
-                        value={imapForm.username}
-                        onChange={(event) =>
-                          setImapForm({
-                            ...imapForm,
-                            username: event.target.value,
-                          })
-                        }
-                        placeholder="you@example.com"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="imap-password">
-                        {t("importPage.passwordOrApp")}
-                      </Label>
-                      <Input
-                        id="imap-password"
-                        type="password"
-                        value={imapForm.password}
-                        onChange={(event) =>
-                          setImapForm({
-                            ...imapForm,
-                            password: event.target.value,
-                          })
-                        }
-                        autoComplete="off"
-                      />
-                    </div>
-                  </div>
-                  <div className="grid gap-3 md:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="imap-limit">
-                        {imapForm.importAll
-                          ? t("importPage.perBatch")
-                          : t("importPage.perSource")}
-                      </Label>
-                      <Input
-                        id="imap-limit"
-                        type="number"
-                        min={1}
-                        max={100}
-                        value={imapForm.limit}
-                        onChange={(event) =>
-                          setImapForm({
-                            ...imapForm,
-                            limit: event.target.value,
-                          })
-                        }
-                      />
-                    </div>
-                    <label className="flex items-end gap-2 pb-2 text-sm text-neutral-700">
-                      <Checkbox
-                        checked={imapForm.importAll}
-                        onChange={(event) =>
-                          setImapForm({
-                            ...imapForm,
-                            importAll: event.target.checked,
-                          })
-                        }
-                      />
-                      {t("importPage.importAll")}
-                    </label>
-                    <label className="flex items-end gap-2 pb-2 text-sm text-neutral-700">
-                      <Checkbox
-                        checked={imapForm.secure}
-                        onChange={(event) =>
-                          setImapForm({
-                            ...imapForm,
-                            secure: event.target.checked,
-                          })
-                        }
-                      />
-                      {t("importPage.useTls")}
-                    </label>
-                  </div>
-                  <p className="rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-xs leading-5 text-neutral-500">
-                    {t("importPage.imapNote")}
-                  </p>
-                  <Button
-                    type="submit"
-                    disabled={
-                      !selectedMailbox ||
-                      selectedSources.length === 0 ||
-                      !imapForm.host ||
-                      !imapForm.username ||
-                      !imapForm.password ||
-                      imapLoading
-                    }
-                  >
-                    <Upload className="h-4 w-4" />
-                    {imapLoading ? t("import.importing") : t("importPage.importSources")}
-                  </Button>
-                  {imapProgress && (
-                    <div
-                      className="space-y-1 text-xs text-neutral-500"
-                      aria-live="polite"
-                    >
-                      <div className="flex justify-between">
-                        <span>{imapProgress.label}</span>
-                        <span>
-                          {imapProgress.completed}/{imapProgress.total}
-                        </span>
-                      </div>
-                      <div className="h-1.5 overflow-hidden rounded-full bg-neutral-100">
-                        <div
-                          className="h-full bg-blue-600 transition-[width]"
-                          style={{
-                            width: `${Math.round((imapProgress.completed / imapProgress.total) * 100)}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  )}
-                  {imapStarted && (
-                    <p className="rounded-lg border border-green-100 bg-green-50 px-4 py-3 text-sm text-green-700">
-                      {t("importJobs.started")}
-                    </p>
-                  )}
-                  {imapError && (
-                    <p className="rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
-                      {imapError}
-                    </p>
-                  )}
-                </form>
-              </>
-            )}
-            </>
-            )}
-          </CardContent>
+      <Panel padding="none" className="space-y-5 p-4 sm:p-5">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="import-source">{t("importPage.source")}</Label>
+          <Select
+            id="import-source"
+            value={activeTab}
+            onChange={(event) =>
+              setActiveTab(event.target.value as ImportTab)
+            }
+            containerClassName="w-full sm:max-w-80"
+            className="min-h-10 text-sm"
+          >
+            <option value="file">{t("importPage.backupFile")}</option>
+            <option value="imap">{t("importPage.imap")}</option>
+            <option value="takeout">{t("importPage.takeout")}</option>
+            <option value="takeoutData">{t("importPage.takeoutData")}</option>
+          </Select>
         </div>
-      </section>
+        {activeTab === "takeout" ? (
+          <TakeoutImport />
+        ) : activeTab === "takeoutData" ? (
+          <TakeoutDataImport />
+        ) : (
+        <>
+        <details className="group rounded-lg border border-line-subtle px-3">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-md py-2 text-sm focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 space-y-0.5">
+              <span className="block font-medium text-fg">{t("importPage.chooseSections")}</span>
+              <span className="block wrap-anywhere text-xs text-fg-muted">{sourceSummary}</span>
+            </span>
+            <ChevronDown size={16} className="shrink-0 text-fg-muted group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="grid gap-x-4 border-t border-line-subtle py-2 sm:grid-cols-2">
+            {importSourceOptions.map((option) => (
+              <label key={option.value} className="flex min-h-10 items-center gap-2 py-1 text-sm text-fg-secondary">
+                <Checkbox checked={selectedSections.includes(option.value)} onChange={(event) => toggleSection(option.value, event.target.checked)} />
+                <span className="min-w-0 wrap-anywhere">{t(SECTION_LABEL_KEYS[option.value])}</span>
+              </label>
+            ))}
+          </div>
+        </details>
+
+        {activeTab === "file" ? (
+          <>
+            <form onSubmit={onFileSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="import-files">{t("importPage.selectFile")}</Label>
+                <Input
+                  id="import-files"
+                  type="file"
+                  accept=".eml,.mbox,.mbx,message/rfc822,application/mbox"
+                  multiple
+                  onChange={(event) =>
+                    setFiles(Array.from(event.target.files ?? []))
+                  }
+                  className="block w-full rounded-md border border-line bg-white px-3 py-1 text-sm shadow-sm shadow-neutral-200/50 file:mr-3 file:rounded-md file:border-0 file:bg-surface-muted file:px-3 file:py-1.5 file:text-sm file:font-medium"
+                />
+                <p className="text-xs leading-5 text-fg-muted">
+                  {t("importPage.fileHint", { section: sourceLabel(fileImportSource) })}
+                </p>
+              </div>
+              {selectedSections.includes("others") && (
+                <p className="rounded-lg border border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                  {t("importPage.othersNote")}
+                </p>
+              )}
+              <Button
+                type="submit"
+                disabled={
+                  !selectedMailbox ||
+                  selectedSources.length === 0 ||
+                  files.length === 0 ||
+                  fileLoading
+                }
+              >
+                {fileLoading ? t("import.importing") : t("importPage.importFiles")}
+              </Button>
+              {fileProgress && (
+                <div
+                  className="space-y-1 text-xs text-fg-muted"
+                  aria-live="polite"
+                >
+                  <div className="flex justify-between">
+                    <span>{fileProgress.label}</span>
+                    <span>{fileProgress.completed}%</span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-surface-muted">
+                    <div
+                      className="h-full bg-primary transition-[width]"
+                      style={{ width: `${fileProgress.completed}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+              {fileStarted && (
+                <p className="rounded-lg border border-line bg-success-tint px-4 py-3 text-sm text-success">
+                  {t("importJobs.started")}
+                </p>
+              )}
+              {fileError && (
+                <p className="rounded-lg border border-danger-line bg-danger-tint px-4 py-3 text-sm text-danger">
+                  {fileError}
+                </p>
+              )}
+            </form>
+          </>
+        ) : (
+          <>
+            <form onSubmit={onImapSubmit} className="space-y-4">
+              <div className="grid gap-3 md:grid-cols-[1fr_110px]">
+                <div className="space-y-2">
+                  <Label htmlFor="imap-host">{t("importPage.host")}</Label>
+                  <Input
+                    id="imap-host"
+                    value={imapForm.host}
+                    onChange={(event) =>
+                      setImapForm({ ...imapForm, host: event.target.value })
+                    }
+                    placeholder="imap.gmail.com"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="imap-port">{t("importPage.port")}</Label>
+                  <Input
+                    id="imap-port"
+                    type="number"
+                    value={imapForm.port}
+                    onChange={(event) =>
+                      setImapForm({ ...imapForm, port: event.target.value })
+                    }
+                  />
+                </div>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="imap-username">{t("importPage.username")}</Label>
+                  <Input
+                    id="imap-username"
+                    value={imapForm.username}
+                    onChange={(event) =>
+                      setImapForm({
+                        ...imapForm,
+                        username: event.target.value,
+                      })
+                    }
+                    placeholder="you@example.com"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="imap-password">
+                    {t("importPage.passwordOrApp")}
+                  </Label>
+                  <Input
+                    id="imap-password"
+                    type="password"
+                    value={imapForm.password}
+                    onChange={(event) =>
+                      setImapForm({
+                        ...imapForm,
+                        password: event.target.value,
+                      })
+                    }
+                    autoComplete="off"
+                  />
+                </div>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="imap-limit">
+                    {imapForm.importAll
+                      ? t("importPage.perBatch")
+                      : t("importPage.perSource")}
+                  </Label>
+                  <Input
+                    id="imap-limit"
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={imapForm.limit}
+                    onChange={(event) =>
+                      setImapForm({
+                        ...imapForm,
+                        limit: event.target.value,
+                      })
+                    }
+                  />
+                </div>
+                <label className="flex items-end gap-2 pb-2 text-sm text-fg-secondary">
+                  <Checkbox
+                    checked={imapForm.importAll}
+                    onChange={(event) =>
+                      setImapForm({
+                        ...imapForm,
+                        importAll: event.target.checked,
+                      })
+                    }
+                  />
+                  {t("importPage.importAll")}
+                </label>
+                <label className="flex items-end gap-2 pb-2 text-sm text-fg-secondary">
+                  <Checkbox
+                    checked={imapForm.secure}
+                    onChange={(event) =>
+                      setImapForm({
+                        ...imapForm,
+                        secure: event.target.checked,
+                      })
+                    }
+                  />
+                  {t("importPage.useTls")}
+                </label>
+              </div>
+              <p className="rounded-lg border border-line bg-surface-subtle px-4 py-3 text-xs leading-5 text-fg-muted">
+                {t("importPage.imapNote")}
+              </p>
+              <Button
+                type="submit"
+                disabled={
+                  !selectedMailbox ||
+                  selectedSources.length === 0 ||
+                  !imapForm.host ||
+                  !imapForm.username ||
+                  !imapForm.password ||
+                  imapLoading
+                }
+              >
+                <Upload className="h-4 w-4" />
+                {imapLoading ? t("import.importing") : t("importPage.importSources")}
+              </Button>
+              {imapProgress && (
+                <div
+                  className="space-y-1 text-xs text-fg-muted"
+                  aria-live="polite"
+                >
+                  <div className="flex justify-between">
+                    <span>{imapProgress.label}</span>
+                    <span>
+                      {imapProgress.completed}/{imapProgress.total}
+                    </span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-surface-muted">
+                    <div
+                      className="h-full bg-primary transition-[width]"
+                      style={{
+                        width: `${Math.round((imapProgress.completed / imapProgress.total) * 100)}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+              {imapStarted && (
+                <p className="rounded-lg border border-line bg-success-tint px-4 py-3 text-sm text-success">
+                  {t("importJobs.started")}
+                </p>
+              )}
+              {imapError && (
+                <p className="rounded-lg border border-danger-line bg-danger-tint px-4 py-3 text-sm text-danger">
+                  {imapError}
+                </p>
+              )}
+            </form>
+          </>
+        )}
+        </>
+        )}
+      </Panel>
     </div>
   );
 }

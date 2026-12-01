@@ -152,9 +152,9 @@ export function PasskeySettings() {
 	}
 
 	if (!status) {
-		if (loadFailed) return <p role="alert" className="text-sm text-neutral-500">{t("passkey.loadFailed")}</p>;
+		if (loadFailed) return <p role="alert" className="text-sm text-fg-muted">{t("passkey.loadFailed")}</p>;
 		return (
-			<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-neutral-50 p-4">
+			<div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-subtle p-4">
 				<Skeleton className="h-5 w-40" />
 				<Button type="button" disabled>
 					<Plus className="h-4 w-4" />
@@ -194,7 +194,7 @@ export function PasskeySettings() {
 
 	return (
 		<div className="space-y-5">
-			<div className="rounded-2xl bg-neutral-50 p-4">
+			<div className="rounded-lg bg-surface-subtle p-4">
 				<div className="flex flex-wrap items-center justify-between gap-3">
 					<div className="flex min-w-0 items-start gap-3">
 						{status.passkeys.length > 0 ? (
@@ -202,7 +202,7 @@ export function PasskeySettings() {
 						) : (
 							<ShieldOff className="mt-0.5 h-5 w-5 shrink-0 text-neutral-400" />
 						)}
-						<p className="text-sm font-medium text-neutral-900">
+						<p className="text-sm font-medium text-fg">
 							{status.passkeys.length === 0 ? t("passkey.none") : t("passkey.count", { count: status.passkeys.length })}
 						</p>
 					</div>
@@ -219,7 +219,7 @@ export function PasskeySettings() {
 						</Button>
 					</div>
 				</div>
-				{checkError && <p role="alert" className="mt-3 text-sm text-red-600">{checkError}</p>}
+				{checkError && <p role="alert" className="mt-3 text-sm text-danger">{checkError}</p>}
 				{checkedPasskey && (
 					<p role="status" aria-live="polite" className="sr-only">
 						{t("passkey.justVerified")}: {displayName(checkedPasskey)}
@@ -227,10 +227,10 @@ export function PasskeySettings() {
 				)}
 			</div>
 
-			{notice && <p role="status" className="text-sm text-neutral-500">{notice}</p>}
+			{notice && <p role="status" className="text-sm text-fg-muted">{notice}</p>}
 
 			{status.passkeys.length > 0 && (
-				<ul className="divide-y divide-neutral-100 rounded-2xl border border-neutral-100">
+				<ul className="divide-y divide-line-subtle rounded-2xl border border-line-subtle">
 					{status.passkeys.map((passkey) => (
 						<li
 							key={passkey.id}
@@ -240,7 +240,7 @@ export function PasskeySettings() {
 								<KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
 								<div className="min-w-0">
 									<div className="flex flex-wrap items-center gap-2">
-										<p className="truncate text-sm font-medium text-neutral-900" title={displayName(passkey)}>{displayName(passkey)}</p>
+										<p className="truncate text-sm font-medium text-fg" title={displayName(passkey)}>{displayName(passkey)}</p>
 										{checkedId === passkey.id && (
 											<span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
 												<CheckCircle2 className="h-3 w-3" />
@@ -248,14 +248,14 @@ export function PasskeySettings() {
 											</span>
 										)}
 									</div>
-									<p className="mt-1 text-xs text-neutral-500">
+									<p className="mt-1 text-xs text-fg-muted">
 										{passkey.lastUsedAt
 											? t("passkey.lastUsed", { date: new Date(passkey.lastUsedAt).toLocaleString() })
 											: t("passkey.neverUsed")}
 										{" · "}
 										{passkey.backedUp ? t("passkey.backedUp") : t("passkey.deviceOnly")}
 									</p>
-									<p className="mt-0.5 text-xs text-neutral-500">{t("passkey.createdAt", { date: new Date(passkey.createdAt).toLocaleDateString() })}</p>
+									<p className="mt-0.5 text-xs text-fg-muted">{t("passkey.createdAt", { date: new Date(passkey.createdAt).toLocaleDateString() })}</p>
 								</div>
 							</div>
 							<div className="flex shrink-0 items-center gap-1">
@@ -318,7 +318,7 @@ export function PasskeySettings() {
 								placeholder={t("passkey.namePlaceholder")}
 								autoFocus
 							/>
-							<p className="text-xs leading-5 text-neutral-500">{t("passkey.nameHint")}</p>
+							<p className="text-xs leading-5 text-fg-muted">{t("passkey.nameHint")}</p>
 						</div>
 						<Button type="submit">{t("common.continue")}</Button>
 					</form>
@@ -378,7 +378,7 @@ export function PasskeySettings() {
 								autoFocus
 							/>
 						</div>
-						{renameError && <p role="alert" className="text-sm text-red-600">{renameError}</p>}
+						{renameError && <p role="alert" className="text-sm text-danger">{renameError}</p>}
 						<Button type="submit" disabled={renaming}>{renaming ? t("common.pleaseWait") : t("common.save")}</Button>
 					</form>
 				</DialogContent>

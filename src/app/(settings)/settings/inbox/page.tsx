@@ -2,7 +2,7 @@
 
 import { SettingsHeading } from "@/components/settings/settings-heading";
 import { useLanguage } from "@/components/language-provider";
-import { Panel, PanelSection } from "@/design-system";
+import { Panel, PanelSection, SectionHeading } from "@/design-system";
 import { AppearanceSettings } from "@/components/settings/appearance-settings";
 import { InboxThreadingSettings } from "@/components/settings/inbox-threading-settings";
 import { RemoteContentSettings } from "@/components/settings/remote-content-settings";
@@ -20,30 +20,30 @@ import { BrowserNotificationSettings } from "@/components/settings/browser-notif
 export default function SettingsInboxPage() {
 	const { t } = useLanguage();
 	return (
-		<div className="space-y-8 pb-4">
-			<h1 className="sr-only">{t("settings.nav.inbox")}</h1>
+		<div className="space-y-6">
+			<SettingsHeading title={t("settings.nav.inbox")} />
 			<section className="space-y-4">
-				<SettingsHeading title={t("settingsPage.inbox.experience")} description={t("settingsPage.inbox.experienceDescription")} />
-				<Panel className="divide-y divide-line-subtle">
-					<PanelSection title={t("settingsPage.inbox.appearance")} description={t("settingsPage.inbox.appearanceDescription")}>
+				<SectionHeading className="[&_h2]:text-base" title={t("settingsPage.inbox.experience")} description={t("settingsPage.inbox.experienceDescription")} />
+				<Panel padding="none" className="divide-y divide-line-subtle p-4 sm:p-5">
+					<PanelSection className="py-4" title={t("settingsPage.inbox.appearance")} description={t("settingsPage.inbox.appearanceDescription")}>
 						<AppearanceSettings />
 					</PanelSection>
-					<PanelSection title={t("settingsPage.inbox.readingLayout")} description={t("settingsPage.inbox.readingLayoutDescription")}>
+					<PanelSection className="py-4" title={t("settingsPage.inbox.readingLayout")} description={t("settingsPage.inbox.readingLayoutDescription")}>
 						<InboxReadingLayoutSettings />
 					</PanelSection>
-					<PanelSection title={t("settingsPage.inbox.threading")} description={t("settingsPage.inbox.threadingDescription")}>
+					<PanelSection className="py-4" title={t("settingsPage.inbox.threading")} description={t("settingsPage.inbox.threadingDescription")}>
 						<InboxThreadingSettings />
 					</PanelSection>
-					<PanelSection title={t("settingsPage.inbox.addresses")} description={t("settingsPage.inbox.addressesDescription")}>
+					<PanelSection className="py-4" title={t("settingsPage.inbox.addresses")} description={t("settingsPage.inbox.addressesDescription")}>
 						<RecipientAddressSettings />
 					</PanelSection>
-					<PanelSection title={t("settingsPage.inbox.compose")} description={t("settingsPage.inbox.composeDescription")}>
+					<PanelSection className="py-4" title={t("settingsPage.inbox.compose")} description={t("settingsPage.inbox.composeDescription")}>
 						<ComposeDefaultsSettings />
 					</PanelSection>
-					<PanelSection title={t("settingsPage.inbox.shortcuts")} description={t("settingsPage.inbox.shortcutsDescription")}>
+					<PanelSection className="py-4" title={t("settingsPage.inbox.shortcuts")} description={t("settingsPage.inbox.shortcutsDescription")}>
 						<InboxShortcutsSettings />
 					</PanelSection>
-					<PanelSection title={t("settingsPage.inbox.notifications")} description={t("settingsPage.inbox.notificationsDescription")}>
+					<PanelSection className="py-4" title={t("settingsPage.inbox.notifications")} description={t("settingsPage.inbox.notificationsDescription")}>
 						<BrowserNotificationSettings />
 						<div className="mt-4">
 							<PushNotificationSettings />
@@ -52,21 +52,21 @@ export default function SettingsInboxPage() {
 				</Panel>
 			</section>
 			<section className="space-y-4">
-				<SettingsHeading title={t("settingsPage.inbox.handling")} description={t("settingsPage.inbox.handlingDescription")} />
-				<Panel className="divide-y divide-line-subtle">
-					<PanelSection title={t("settingsPage.inbox.spamProtection")} description={t("settingsPage.inbox.spamProtectionDescription")}>
+				<SectionHeading className="[&_h2]:text-base" title={t("settingsPage.inbox.handling")} description={t("settingsPage.inbox.handlingDescription")} />
+				<Panel padding="none" className="divide-y divide-line-subtle p-4 sm:p-5">
+					<PanelSection className="py-4" title={t("settingsPage.inbox.spamProtection")} description={t("settingsPage.inbox.spamProtectionDescription")}>
 						<SpamFilterSettings />
 					</PanelSection>
-					<PanelSection title={t("settingsPage.inbox.promotions")} description={t("settingsPage.inbox.promotionsDescription")}>
+					<PanelSection className="py-4" title={t("settingsPage.inbox.promotions")} description={t("settingsPage.inbox.promotionsDescription")}>
 						<PromotionsSettings />
 					</PanelSection>
-					<PanelSection title={t("settingsPage.inbox.remoteContent")} description={t("settingsPage.inbox.remoteContentDescription")}>
+					<PanelSection className="py-4" title={t("settingsPage.inbox.remoteContent")} description={t("settingsPage.inbox.remoteContentDescription")}>
 						<RemoteContentSettings />
 					</PanelSection>
-					<PanelSection title={t("settingsPage.inbox.cleanup")} description={t("settingsPage.inbox.cleanupDescription")}>
+					<PanelSection className="py-4" title={t("settingsPage.inbox.cleanup")} description={t("settingsPage.inbox.cleanupDescription")}>
 						<TrashRetentionSettings />
 					</PanelSection>
-					<PanelSection title={t("settingsPage.inbox.autoReply")} description={t("settingsPage.inbox.autoReplyDescription")}>
+					<PanelSection className="py-4" title={t("settingsPage.inbox.autoReply")} description={t("settingsPage.inbox.autoReplyDescription")}>
 						<MailboxAutoReplyForm />
 					</PanelSection>
 				</Panel>

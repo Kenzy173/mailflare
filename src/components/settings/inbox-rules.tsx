@@ -9,7 +9,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Folder, Forward, Plus, ShieldAlert, Trash2 } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { useSelectedMailbox } from "@/components/mailbox-provider";
-import { Button } from "@/components/ui/button";
+import { Button, Panel } from "@/design-system";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
@@ -151,12 +151,12 @@ export function InboxRules() {
 
   return (
     <section className="space-y-4">
-      <div className={cn("flex flex-row items-center", headerClass)}>
-        <header className="flex-1">
-          <h2 className="text-2xl font-semibold text-neutral-900">
+      <div className={cn("flex flex-wrap items-center justify-between gap-3", headerClass)}>
+        <header className="min-w-0">
+          <h2 className="text-base font-semibold text-fg">
             {t("rules.mailboxTitle")}
           </h2>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-fg-muted">
             {t("rules.appliedAfterDelivery")}
           </p>
         </header>
@@ -166,26 +166,28 @@ export function InboxRules() {
           {t("rules.new")}
         </Button>
       </div>
-      <div className="rounded-3xl bg-white p-6">
+      <Panel padding="none" className="px-4 py-3 sm:px-5">
         {rules.isLoading && <Skeleton className="h-14 w-full rounded-xl" />}
         {!rules.isLoading && (rules.data?.rules ?? []).length === 0 && (
-          <p className="text-sm text-neutral-500">{t("rules.none")}</p>
+          <p className="text-sm text-fg-muted">{t("rules.none")}</p>
         )}
         {remove.isError && (
-          <p role="alert" className="mb-2 text-sm text-red-600">{remove.error.message}</p>
+          <p role="alert" className="mb-2 text-sm text-danger">{remove.error.message}</p>
         )}
-        <div className="space-y-1">
+        <div className="divide-y divide-line-subtle">
           {(rules.data?.rules ?? []).map((rule) => (
             <div
               key={rule.id}
-              className="group relative flex items-center gap-3 rounded-xl bg-neutral-50 px-3 py-3 transition-colors hover:bg-neutral-100"
+              className="relative flex min-w-0 items-center gap-2 py-2"
             >
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 type="button"
                 onClick={() => openEditDialog(rule)}
-                className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left outline-none after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-blue-200"
+                className="min-h-11 min-w-0 flex-1 justify-start gap-2 rounded-md px-2 text-start focus-visible:ring-inset"
               >
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                <div className="flex size-7 shrink-0 items-center justify-center text-fg-muted">
                   {rule.action === "forward" ? (
                     <Forward className="h-4 w-4" />
                   ) : rule.action === "spam" ? (
@@ -197,7 +199,7 @@ export function InboxRules() {
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-neutral-900">
+                  <p className="truncate text-sm font-medium text-fg">
                     {rule.matchField === "mail_type" ? getRuleFieldLabel(rule.matchField, t) : (
                       <>
                         {getRuleFieldLabel(rule.matchField, t)}{" "}
@@ -206,18 +208,18 @@ export function InboxRules() {
                       </>
                     )}
                   </p>
-                  <p className="truncate text-xs text-neutral-500">
+                  <p className="truncate text-xs text-fg-muted">
                     {getRuleDestinationLabel(rule)}
                   </p>
                 </div>
-              </button>
+              </Button>
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(rule.id)}
-                className="relative z-10 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+                className="size-9 shrink-0 px-0 text-fg-muted hover:text-danger"
                 aria-label={t("rules.delete")}
               >
                 <Trash2 className="h-4 w-4" />
@@ -225,7 +227,7 @@ export function InboxRules() {
             </div>
           ))}
         </div>
-      </div>
+      </Panel>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[calc(100vh-4rem)] overflow-y-auto sm:max-w-[560px]">
@@ -267,7 +269,7 @@ export function InboxRules() {
                 </RoutingRuleSelect>
               </div>
               {isMailType ? (
-                <p className="text-xs leading-5 text-neutral-500">{t("rules.mailTypeHint")}</p>
+                <p className="text-xs leading-5 text-fg-muted">{t("rules.mailTypeHint")}</p>
               ) : (
               <div className="grid min-w-0 gap-2">
                 <Label htmlFor="matchOperator">{t("rules.matchLabel")}</Label>
@@ -334,9 +336,9 @@ export function InboxRules() {
                     onChange={(event) => setForwardTo(event.target.value)}
                     placeholder="destination@example.com"
                   />
-                  <p className="text-xs leading-5 text-neutral-500">{t("rules.forwardHint")}</p>
+                  <p className="text-xs leading-5 text-fg-muted">{t("rules.forwardHint")}</p>
                 </div>
-                <label className="flex items-center gap-2 text-sm text-neutral-700">
+                <label className="flex items-center gap-2 text-sm text-fg-secondary">
                   <Checkbox
                     checked={keepCopy || isMailType}
                     disabled={isMailType}
@@ -347,9 +349,9 @@ export function InboxRules() {
               </div>
             )}
             {save.isError && !confirmingForward && (
-              <p role="alert" className="text-sm text-red-600">{save.error.message === MAIL_TYPE_UNSAFE_ACTION ? t("rules.mailTypeUnsafeAction") : save.error.message}</p>
+              <p role="alert" className="text-sm text-danger">{save.error.message === MAIL_TYPE_UNSAFE_ACTION ? t("rules.mailTypeUnsafeAction") : save.error.message}</p>
             )}
-            <div className="flex justify-end gap-2 border-t border-neutral-200 pt-4">
+            <div className="flex justify-end gap-2 border-t border-line pt-4">
               <Button
                 type="button"
                 variant="outline"

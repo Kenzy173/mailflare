@@ -150,7 +150,7 @@ export function MessageAttachmentViewer({
 					)}
 					{previewKind === "text" && (
 						textError || textContent ? (
-							<pre className="h-full w-full overflow-auto whitespace-pre-wrap p-5 text-sm text-neutral-800">
+							<pre className="h-full w-full overflow-auto whitespace-pre-wrap p-5 font-sans text-sm text-neutral-800">
 								{textError || textContent}
 							</pre>
 						) : (

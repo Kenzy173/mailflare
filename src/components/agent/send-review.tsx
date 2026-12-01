@@ -52,7 +52,7 @@ export function SendReview({ approvalId, snapshot, unfamiliarRecipients: provide
 				<dt className="text-neutral-500">{t("agent.review.subject")}</dt><dd>{snapshot.subject}</dd>
 				{snapshot.scheduledAt && <><dt className="text-neutral-500">{t("agent.review.sendAt")}</dt><dd>{formatUserDate(snapshot.scheduledAt, { dateStyle: "medium", timeStyle: "short" })}</dd></>}
 			</dl>
-			<pre className="mt-4 max-h-72 overflow-auto whitespace-pre-wrap rounded-lg border border-neutral-200 p-3 text-sm">{snapshot.text || htmlToPlainText(snapshot.html || "")}</pre>
+			<pre className="mt-4 max-h-72 overflow-auto whitespace-pre-wrap rounded-lg border border-neutral-200 p-3 font-sans text-sm">{snapshot.text || htmlToPlainText(snapshot.html || "")}</pre>
 			{snapshot.attachments.length > 0 && <p className="mt-3 text-sm">{t("agent.review.attachments", { list: snapshot.attachments.map((item) => `${item.filename} (${Math.max(1, Math.round(item.size / 1024))} KB)`).join(", ") })}</p>}
 			{error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
 			<div className="mt-5 flex justify-end gap-3">

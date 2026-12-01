@@ -21,22 +21,13 @@
 @theme inline {
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
-	--font-sans: var(--font-geist-sans);
-	--no-font-mono: var(--font-geist-mono);
+	--font-sans: var(--font-geist-sans), system-ui, sans-serif;
+	--font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 body {
 	background: var(--background);
 	color: var(--foreground);
-	font-family: var(--font-geist-sans), system-ui, sans-serif;
-}
-
-pre {
-	font-family: var(--font-geist-sans), system-ui, sans-serif;
-}
-
-.text {
-	font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
 @keyframes dialog-overlay-show {
@@ -588,11 +579,11 @@ body:has([data-mailbox-selector], [data-about-page]) > .public-about-footer {
 	@apply outline-2 -outline-offset-2 outline-focus;
 }
 
-.admin-workspace[data-admin-settings] [data-admin-routing] [data-ui="card"] {
+:is(.admin-workspace[data-admin-settings], .settings-workspace) [data-admin-routing] [data-ui="card"] {
 	@apply rounded-none border-0 bg-transparent px-4 sm:px-5;
 }
 
-.admin-workspace[data-admin-settings] [data-routing-rule-heading] {
+:is(.admin-workspace[data-admin-settings], .settings-workspace) [data-routing-rule-heading] {
 	@apply py-2;
 }
 
@@ -605,6 +596,43 @@ body:has([data-mailbox-selector], [data-about-page]) > .public-about-footer {
 	.admin-workspace[data-admin-settings] [data-ui="page-header"] :is(button, a):active {
 		scale: 0.98;
 	}
+}
+
+/* Inbox settings share the compact admin surfaces inside their own scroll area. */
+.settings-dialog[data-state] {
+	animation: none;
+}
+
+.settings-workspace [data-ui="page-header"] {
+	@apply border-b border-line pb-4;
+}
+
+.settings-workspace [data-ui="page-header"] h1 {
+	@apply text-2xl font-semibold tracking-tight;
+}
+
+.settings-workspace :is([data-ui="card"], [data-ui="panel"], [data-ui="list"]:has(> *), [data-admin-panel]) {
+	@apply min-w-0 rounded-xl border border-line bg-surface;
+}
+
+.settings-workspace :is([data-ui="card"], [data-ui="panel"]).p-6 {
+	@apply p-4 sm:p-5;
+}
+
+.settings-workspace [data-ui="card-title"] {
+	@apply text-base leading-snug;
+}
+
+.settings-workspace [data-ui="list"] {
+	@apply gap-0 overflow-hidden;
+}
+
+.settings-workspace [data-ui="list"] > * {
+	@apply rounded-none;
+}
+
+.settings-workspace [data-ui="list"] > * + * {
+	@apply border-t border-line-subtle;
 }
 
 /* In the personal settings modal, the white surface already has padding. */

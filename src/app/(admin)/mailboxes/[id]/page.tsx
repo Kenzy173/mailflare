@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils";
 import { useSettingsHeaderClass } from "@/components/settings/settings-heading";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { confirmDestructive } from "@/components/ui/confirm-dialog";
-import { AtSign, Check, Copy, Save, Sparkles, Trash2, UserPlus } from "@/components/icons";
+import Link from "next/link";
+import { ArrowLeft, AtSign, Check, Copy, Save, Sparkles, Trash2, UserPlus } from "@/components/icons";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useLanguage } from "@/components/language-provider";
@@ -158,17 +159,25 @@ export default function MailboxSettingsPage() {
 
   return (
     <div data-admin-form className="space-y-6">
+      {settingsModal && (
+        <Button asChild variant="ghost" size="sm" className="min-h-9 px-0 text-fg-secondary hover:bg-transparent hover:text-fg">
+          <Link href={base} replace scroll={false}>
+            <ArrowLeft size={16} className="rtl:rotate-180" aria-hidden="true" />
+            {t("admin.nav.mailboxes")}
+          </Link>
+        </Button>
+      )}
       <header data-ui="page-header" className={cn("flex flex-wrap items-start justify-between gap-3", headerClass)}>
         <div className="min-w-0">
           <h1 className={settingsModal ? "truncate text-xl font-semibold text-fg" : "truncate text-2xl md:text-3xl font-medium text-fg"}>
             {t("mailbox.title")}
           </h1>
           {address ? (
-            <p className="mt-1 truncate no-font-mono text-sm text-fg-muted">
+            <p className={cn("mt-1 text-sm text-fg-muted", settingsModal ? "wrap-anywhere" : "truncate")}>
               {address}
             </p>
           ) : (
-            <Skeleton className="mt-2 h-4 w-52" />
+            <Skeleton className="mt-2 h-4 w-52 max-w-full" />
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -266,7 +275,7 @@ export default function MailboxSettingsPage() {
                 <div className="flex min-w-0 items-center gap-2">
                   <AtSign className="h-4 w-4 shrink-0 text-neutral-400" />
                   <p
-                    className={`truncate no-font-mono text-sm font-medium ${
+                    className={`truncate text-sm font-medium ${
                       alias.enabled ? "text-fg" : "text-neutral-400 line-through"
                     }`}
                   >
@@ -522,7 +531,7 @@ export default function MailboxSettingsPage() {
             <p className="text-xs font-medium uppercase text-fg-muted">
               Email
             </p>
-            <p className="truncate no-font-mono text-sm text-fg">
+            <p className="truncate text-sm text-fg">
               {address || "-"}
             </p>
           </div>
@@ -530,7 +539,7 @@ export default function MailboxSettingsPage() {
             <p className="text-xs font-medium uppercase text-fg-muted">
               Username
             </p>
-            <p className="truncate no-font-mono text-sm text-fg">
+            <p className="truncate text-sm text-fg">
               {mailbox.data?.localPart ?? "-"}
             </p>
           </div>
@@ -538,7 +547,7 @@ export default function MailboxSettingsPage() {
             <p className="text-xs font-medium uppercase text-fg-muted">
               Domain
             </p>
-            <p className="truncate no-font-mono text-sm text-fg">
+            <p className="truncate text-sm text-fg">
               {mailbox.data?.hostname ?? "-"}
             </p>
           </div>

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Download } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { useSelectedMailbox } from "@/components/mailbox-provider";
-import { Button } from "@/components/ui/button";
+import { Button, Panel } from "@/design-system";
 import type { ExportState } from "./types";
 import { exportMailbox } from "./utils";
 
@@ -28,27 +28,20 @@ export default function SettingsExportPage() {
 
 	return (
 		<div className="space-y-6">
-			<h1 className="sr-only">{t("settings.nav.export")}</h1>
-			{/* <div>
-				<h1 className="text-2xl md:text-3xl font-medium text-neutral-900">Export</h1>
-				<p className="mt-1 text-sm text-neutral-500">
-					Download mail from the currently selected mailbox.
-				</p>
-			</div> */}
-
-			<section className="space-y-4">
-				<SettingsHeading title={t("export.title")} description={t("export.description")} />
-				<div className="space-y-3 rounded-3xl bg-white p-6">
-					<Button type="button" variant="outline" disabled={!selectedMailbox || exportState.loading} onClick={onExport}>
-						{exportState.loading ? t("export.preparing") : t("export.download")}
-					</Button>
-					{exportState.error && (
-						<p className="rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
-							{exportState.error}
-						</p>
-					)}
-				</div>
-			</section>
+			<SettingsHeading title={t("export.title")} description={t("export.description")} />
+			<Panel padding="none" className="space-y-3 p-4 sm:p-5">
+				{selectedMailbox && (
+					<dl>
+						<dt className="text-sm font-medium text-fg">{t("settings.nav.mailbox")}</dt>
+						<dd className="mt-1 wrap-anywhere text-sm text-fg-muted">{selectedMailbox.localPart}@{selectedMailbox.hostname}</dd>
+					</dl>
+				)}
+				<Button type="button" variant="outline" disabled={!selectedMailbox || exportState.loading} onClick={onExport}>
+					<Download size={16} aria-hidden="true" />
+					{exportState.loading ? t("export.preparing") : t("export.download")}
+				</Button>
+				{exportState.error && <p role="alert" className="text-sm text-danger">{exportState.error}</p>}
+			</Panel>
 		</div>
 	);
 }

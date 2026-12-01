@@ -90,15 +90,15 @@ export function McpCredentialsSettings() {
 			{!list && !error && <Skeleton className="h-12 w-full" />}
 			{list && list.servers.length === 0 && <EmptyState>{t("mcp.settings.empty")}</EmptyState>}
 			{list && list.servers.length > 0 && (
-				<ul className="space-y-4">
+				<ul className="divide-y divide-line-subtle rounded-lg border border-line-subtle">
 					{list.servers.map((server) => (
-						<li key={server.id} className="flex flex-wrap items-center gap-3">
-							<div className="min-w-0 flex-1">
-								<p className="flex items-center gap-2 font-medium">
-									<span className="truncate">{server.name}</span>
+						<li key={server.id} className="flex flex-wrap items-center gap-2 p-3">
+							<div className="min-w-0 flex-1 basis-52">
+								<p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
+									<span className="wrap-anywhere">{server.name}</span>
 									{server.hasSecret && <Badge variant={server.encrypted ? "success" : "warning"}>{t(server.encrypted ? "mcp.settings.encrypted" : "mcp.settings.plaintext")}</Badge>}
 								</p>
-								<p className="truncate text-sm text-fg-muted">{server.url}</p>
+								<p className="wrap-anywhere text-sm text-fg-muted">{server.url}</p>
 								{server.allowedTools.length > 0 && <p className="break-words text-sm text-fg-muted">{t("mcp.settings.allowed", { tools: server.allowedTools.join(", ") })}</p>}
 							</div>
 							<Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => edit(server)}>{t("mcp.settings.edit")}</Button>
@@ -108,7 +108,7 @@ export function McpCredentialsSettings() {
 					))}
 				</ul>
 			)}
-			<form className="space-y-4" onSubmit={(event) => { event.preventDefault(); void save(); }}>
+			<form className="space-y-4 border-t border-line-subtle pt-4" onSubmit={(event) => { event.preventDefault(); void save(); }}>
 				<p className="font-medium">{editing ? t("mcp.settings.editTitle", { name: editing.name }) : t("mcp.settings.add")}</p>
 				<Field label={t("mcp.settings.name")} htmlFor="mcp-name">
 					<Input id="mcp-name" required maxLength={80} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />

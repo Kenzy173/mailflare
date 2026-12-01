@@ -66,13 +66,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 	const branding = await getHomeBranding();
 	const selfHostedFeatures = selfHostedFeaturesEnabled(getEnv());
 	return (
-		<html lang={locale} dir={getDirection(locale)} data-remote-image-proxy="enabled" suppressHydrationWarning>
+		<html lang={locale} dir={getDirection(locale)} className={`${geistSans.variable} ${geistMono.variable} font-sans`} data-remote-image-proxy="enabled" suppressHydrationWarning>
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: sidebarBootstrapScript }} />
 				<script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
 				<link rel="icon" href="/api/branding/icon"></link>
 			</head>
-			<body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+			<body className="antialiased">
 				<LanguageProvider initialLocale={locale} initialMessages={messages}>
 					<Providers initialBranding={branding} selfHostedFeatures={selfHostedFeatures}>{children}</Providers>
 				</LanguageProvider>

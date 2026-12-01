@@ -106,8 +106,8 @@ export function ImportJobs({ refreshKey }: { refreshKey: number }) {
 						<li key={job.id} className="space-y-3 rounded-2xl bg-white p-4">
 							<div className="flex items-start justify-between gap-3">
 								<div className="min-w-0">
-									<p className="truncate text-sm font-medium text-neutral-900">{job.label}</p>
-									<p className="text-xs text-neutral-500">
+									<p className="truncate text-sm font-medium text-fg">{job.label}</p>
+									<p className="text-xs text-fg-muted">
 										{job.kind === "imap" ? t("importPage.imap") : t("importPage.backupFile")} ·{" "}
 										{new Date(job.createdAt).toLocaleString()}
 									</p>
@@ -127,7 +127,7 @@ export function ImportJobs({ refreshKey }: { refreshKey: number }) {
 								</div>
 							</div>
 							{active && (
-								<div className="space-y-1 text-xs text-neutral-500">
+								<div className="space-y-1 text-xs text-fg-muted">
 									<div className="flex justify-between gap-3">
 										<span className="truncate">
 											{job.currentSource
@@ -140,13 +140,13 @@ export function ImportJobs({ refreshKey }: { refreshKey: number }) {
 									</div>
 									<div className="h-1.5 overflow-hidden rounded-full bg-neutral-100">
 										<div
-											className={`h-full bg-blue-600 transition-[width] ${percent === null ? "w-1/3 animate-pulse" : ""}`}
+											className={`h-full bg-primary transition-[width] ${percent === null ? "w-1/3 animate-pulse" : ""}`}
 											style={percent === null ? undefined : { width: `${percent}%` }}
 										/>
 									</div>
 								</div>
 							)}
-							<p className="text-xs text-neutral-500">
+							<p className="text-xs text-fg-muted">
 								{active && job.total <= 0 ? (
 									<span className="inline-flex items-center gap-1.5">
 										<Loader2 className="h-3 w-3 animate-spin" aria-hidden />

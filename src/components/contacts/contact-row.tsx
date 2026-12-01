@@ -32,7 +32,7 @@ export function ContactRow({ mailboxId, contact, onEmail, onEdit, onDelete }: Co
 						</span>
 					)}
 				</p>
-				{contact.displayName && <p className="truncate no-font-mono text-sm text-neutral-500">{contact.email}</p>}
+				{contact.displayName && <p className="truncate text-sm text-neutral-500">{contact.email}</p>}
 			</div>
 			<span className="hidden text-sm text-neutral-500 md:block">
 				{contact.lastSeenAt

@@ -7,9 +7,9 @@ import { useLanguage } from "@/components/language-provider";
 
 export default function McpCredentialsSettingsPage() {
 	const { t } = useLanguage();
-	return <div className="space-y-4 pb-4">
+	return <div className="space-y-6">
 		<SettingsHeading title={t("mcp.settings.title")} description={t("mcp.settings.description")} />
-		<Panel radius="3xl" padding="lg">
+		<Panel padding="none" className="p-4 sm:p-5">
 			<McpCredentialsSettings />
 		</Panel>
 	</div>;

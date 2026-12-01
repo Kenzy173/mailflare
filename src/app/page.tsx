@@ -197,7 +197,7 @@ export default async function HomePage() {
 						<div className="grid gap-4 sm:grid-cols-3">
 							{inboxStats.map((stat) => (
 								<div key={stat.label} className="border-t border-neutral-200 pt-4">
-									<p className="no-font-mono text-2xl font-semibold text-neutral-950">{stat.value}</p>
+									<p className="text-2xl font-semibold text-neutral-950">{stat.value}</p>
 									<p className="mt-1 text-sm text-neutral-500">{stat.label}</p>
 								</div>
 							))}

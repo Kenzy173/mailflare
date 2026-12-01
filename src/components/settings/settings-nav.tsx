@@ -12,7 +12,7 @@ export function SettingsNav({ section: activeSection, getHref }: { section: stri
 	const { t } = useLanguage();
 	const router = useRouter();
 	const user = useCurrentUser();
-	const canManageMailboxes = user?.canManageMailboxes === true;
+	const canManageMailboxes = !!(user?.isPrimaryAdmin || user?.canManageMailboxes);
 	const sections = settingsNavSections.map((section) => ({
 		...section,
 		items: section.items.filter((item) => !item.requiresMailboxAccess || canManageMailboxes),
@@ -20,13 +20,13 @@ export function SettingsNav({ section: activeSection, getHref }: { section: stri
 
 	return (
 		<>
-		<nav aria-label={t("account.settings")} className="shrink-0 ps-4 pe-16 py-2 md:hidden">
+		<nav aria-label={t("settings.nav.menu")} className="shrink-0 border-b border-line bg-surface px-4 py-2 md:hidden">
 			<Select
-				aria-label={t("account.settings")}
+				aria-label={t("settings.nav.menu")}
 				value={`/settings/${activeSection}`}
 				onChange={(event) => router.replace(getHref(event.target.value.replace("/settings/", "")), { scroll: false })}
-				containerClassName="w-full"
-				className="h-11 text-base"
+				containerClassName="w-full border-line bg-surface"
+				className="min-h-11 text-base"
 			>
 				{sections.map((section) => (
 					<optgroup key={section.labelKey} label={t(section.labelKey)}>
@@ -35,13 +35,13 @@ export function SettingsNav({ section: activeSection, getHref }: { section: stri
 				))}
 			</Select>
 		</nav>
-		<div className="hidden w-56 shrink-0 flex-col gap-7 overflow-y-auto px-4 pb-6 pt-14 md:flex">
+		<div className="hidden w-48 shrink-0 flex-col gap-4 overflow-y-auto overscroll-contain border-e border-line bg-surface-subtle px-2 py-4 md:flex lg:w-52">
 			{sections.map((section) => (
-				<div key={section.labelKey} className="shrink-0 md:space-y-3">
-					<h2 className="hidden px-4 text-xs font-semibold uppercase tracking-wide text-fg-muted md:block">
+				<div key={section.labelKey} className="shrink-0 space-y-1.5">
+					<h2 className="px-3 text-xs font-medium text-fg-muted">
 						{t(section.labelKey)}
 					</h2>
-					<nav aria-label={t(section.labelKey)} className="flex gap-px md:flex-col">
+					<nav aria-label={t(section.labelKey)} className="space-y-0.5">
 						{section.items.map((item) => {
 							const active = isActiveSettingsPath(`/settings/${activeSection}`, item.href);
 							return (
@@ -52,10 +52,10 @@ export function SettingsNav({ section: activeSection, getHref }: { section: stri
 									scroll={false}
 									aria-current={active ? "page" : undefined}
 									className={cn(
-										"block whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+										"relative flex min-h-9 items-center rounded-md px-3 py-1.5 text-sm wrap-anywhere transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus active:bg-surface-strong",
 										active
-											? "bg-accent-selected text-accent-strong"
-											: "text-fg-secondary hover:bg-surface hover:text-fg",
+											? "bg-surface-muted font-semibold text-fg before:absolute before:start-0 before:top-1/2 before:h-4 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-primary"
+											: "text-fg-secondary hover:bg-surface-muted hover:text-fg",
 									)}
 								>
 									{t(item.labelKey)}

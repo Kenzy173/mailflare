@@ -490,7 +490,7 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
             ) : htmlBody ? (
               <EmailHtmlRenderer key={message.id} className="mx-auto" html={htmlBody} autoAllowRemote={remote.autoAllow} onAllowRemote={remote.allowSender} />
             ) : (
-              <pre className="whitespace-pre-wrap text-sm text mx-auto">
+              <pre className="mx-auto whitespace-pre-wrap font-sans text-sm">
                 {cloudAttachmentResult.content}
               </pre>
             )}
