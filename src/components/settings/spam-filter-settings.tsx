@@ -81,16 +81,16 @@ export function SpamFilterSettings() {
 
 	return (
 		<div>
-			<label className="flex items-start gap-3 rounded-xl bg-neutral-50 p-4">
-				<span className="flex-1">
-					<span className="block text-sm font-medium text-neutral-900">{t("settings.spam.title")}</span>
-					<span className="mt-1 block text-sm text-neutral-500">{t("settings.spam.description")}</span>
+			<label className="flex flex-wrap items-start gap-3 rounded-lg bg-surface-subtle p-3">
+				<span className="min-w-0 flex-1 basis-32 wrap-anywhere">
+					<span className="block text-sm font-medium text-fg">{t("settings.spam.title")}</span>
+					<span className="mt-1 block text-sm text-fg-muted">{t("settings.spam.description")}</span>
 				</span>
 				{!loaded ? <Skeleton className="h-6 w-11 rounded-full" /> : <Switch checked={enabled} disabled={loading} onCheckedChange={(value) => void updateEnabled(value)} aria-label={t("settings.spam.enable")} />}
 			</label>
 			<div role="radiogroup" aria-label={t("settings.spam.strictness")} className="mt-3 rounded-xl bg-neutral-50 p-4">
-				<p className="text-sm font-medium text-neutral-900">{t("settings.spam.strictness")}</p>
-				<p className="mt-1 text-sm text-neutral-500">{t("settings.spam.strictnessDescription")}</p>
+				<p className="text-sm font-medium text-fg">{t("settings.spam.strictness")}</p>
+				<p className="mt-1 text-sm text-fg-muted">{t("settings.spam.strictnessDescription")}</p>
 				<div className="mt-3 space-y-2">
 					{STRICTNESS_OPTIONS.map((option) => (
 						<label key={option.value} className="flex cursor-pointer items-center gap-3">
@@ -101,7 +101,7 @@ export function SpamFilterSettings() {
 								disabled={loading || !enabled}
 								onChange={() => void updateStrictness(option.value)}
 							/>}
-							<span className="text-sm text-neutral-900">{t(option.title)}</span>
+							<span className="text-sm text-fg">{t(option.title)}</span>
 						</label>
 					))}
 				</div>

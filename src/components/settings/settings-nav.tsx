@@ -35,7 +35,7 @@ export function SettingsNav({ section: activeSection, getHref }: { section: stri
 				))}
 			</Select>
 		</nav>
-		<div className="hidden w-48 shrink-0 flex-col gap-4 overflow-y-auto overscroll-contain border-e border-line bg-surface-subtle px-2 py-4 md:flex lg:w-52">
+		<div className="hidden w-48 max-w-1/4 shrink-0 flex-col gap-4 overflow-y-auto overscroll-contain border-e border-line bg-surface-subtle px-2 py-4 md:flex lg:w-52">
 			{sections.map((section) => (
 				<div key={section.labelKey} className="shrink-0 space-y-1.5">
 					<h2 className="px-3 text-xs font-medium text-fg-muted">

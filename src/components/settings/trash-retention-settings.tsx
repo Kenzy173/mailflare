@@ -55,14 +55,15 @@ export function TrashRetentionSettings() {
 
 	return (
 		<div>
-			<label className="flex items-start gap-3 rounded-xl bg-neutral-50 p-4">
-				<span className="flex-1">
-					<span className="block text-sm font-medium text-neutral-900">{t("settings.trash.title")}</span>
-					<span className="mt-1 block text-sm text-neutral-500">
+			<label className="flex flex-wrap items-start gap-3 rounded-lg bg-surface-subtle p-3">
+				<span className="min-w-0 flex-1 basis-32 wrap-anywhere">
+					<span className="block text-sm font-medium text-fg">{t("settings.trash.title")}</span>
+					<span className="mt-1 block text-sm text-fg-muted">
 						{t("settings.trash.description")}
 					</span>
 				</span>
-				{!loaded ? <Skeleton className="h-9 w-32" /> : <Select
+				{!loaded ? <Skeleton className="h-9 w-32 max-w-full" /> : <Select
+					containerClassName="min-w-0 max-w-full"
 					value={days ?? ""}
 					disabled={loading}
 					onChange={(event) => void updateDays(event.target.value ? Number(event.target.value) : null)}

@@ -50,10 +50,10 @@ export function ComposeDefaultsSettings() {
 
 	return (
 		<div className="space-y-3">
-			<label className="flex items-start gap-3 rounded-xl bg-neutral-50 p-4">
-				<span className="flex-1">
-					<span className="block text-sm font-medium text-neutral-900">{t("settings.compose.trackOpensTitle")}</span>
-					<span className="mt-1 block text-sm text-neutral-500">{t("settings.compose.trackOpensDescription")}</span>
+			<label className="flex flex-wrap items-start gap-3 rounded-lg bg-surface-subtle p-3">
+				<span className="min-w-0 flex-1 basis-32 wrap-anywhere">
+					<span className="block text-sm font-medium text-fg">{t("settings.compose.trackOpensTitle")}</span>
+					<span className="mt-1 block text-sm text-fg-muted">{t("settings.compose.trackOpensDescription")}</span>
 				</span>
 				{loading ? <Skeleton className="h-6 w-11 rounded-full" /> : <Switch
 					checked={preferences.trackOpensDefault}
@@ -62,16 +62,17 @@ export function ComposeDefaultsSettings() {
 					aria-label={t("settings.compose.trackOpensTitle")}
 				/>}
 			</label>
-			<div className="flex items-start gap-3 rounded-xl bg-neutral-50 p-4">
-				<span className="flex-1">
-					<label htmlFor="compose-undo-send" className="block text-sm font-medium text-neutral-900">{t("settings.compose.undoTitle")}</label>
-					<span className="mt-1 block text-sm text-neutral-500">{t("settings.compose.undoDescription")}</span>
+			<div className="flex flex-wrap items-start gap-3 rounded-lg bg-surface-subtle p-3">
+				<span className="min-w-0 flex-1 basis-32 wrap-anywhere">
+					<label htmlFor="compose-undo-send" className="block text-sm font-medium text-fg">{t("settings.compose.undoTitle")}</label>
+					<span className="mt-1 block text-sm text-fg-muted">{t("settings.compose.undoDescription")}</span>
 				</span>
-				{loading ? <Skeleton className="h-9 w-32" /> : <Select
+				{loading ? <Skeleton className="h-9 w-32 max-w-full" /> : <Select
+					containerClassName="min-w-0 max-w-full"
 					id="compose-undo-send"
 					value={String(preferences.undoSendSeconds)}
 					disabled={loading || saving}
-					className="py-1.5 text-sm text-neutral-900"
+					className="py-1.5 text-sm text-fg"
 					onChange={(event) => {
 						const undoSendSeconds = parseUndoSendSeconds(event.target.value);
 						if (undoSendSeconds !== null) change({ undoSendSeconds });

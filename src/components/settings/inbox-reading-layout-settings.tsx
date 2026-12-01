@@ -12,19 +12,19 @@ export function InboxReadingLayoutSettings() {
 
 	return (
 		<div className="space-y-3">
-			<label className="flex items-start gap-3 rounded-xl bg-neutral-50 p-4">
-				<span className="flex-1">
-					<span className="block text-sm font-medium text-neutral-900">{t("settings.reading.title")}</span>
-					<span className="mt-1 block text-sm text-neutral-500">
+			<label className="flex flex-wrap items-start gap-3 rounded-lg bg-surface-subtle p-3">
+				<span className="min-w-0 flex-1 basis-32 wrap-anywhere">
+					<span className="block text-sm font-medium text-fg">{t("settings.reading.title")}</span>
+					<span className="mt-1 block text-sm text-fg-muted">
 						{t("settings.reading.description")}
 					</span>
 				</span>
 				<Switch checked={twoColumnReading} onCheckedChange={setTwoColumnReading} aria-label={t("settings.reading.title")} />
 			</label>
-			<label className="flex items-start gap-3 rounded-xl bg-neutral-50 p-4">
-				<span className="flex-1">
-					<span className="block text-sm font-medium text-neutral-900">{t("settings.reading.autoAdvanceTitle")}</span>
-					<span className="mt-1 block text-sm text-neutral-500">
+			<label className="flex flex-wrap items-start gap-3 rounded-lg bg-surface-subtle p-3">
+				<span className="min-w-0 flex-1 basis-32 wrap-anywhere">
+					<span className="block text-sm font-medium text-fg">{t("settings.reading.autoAdvanceTitle")}</span>
+					<span className="mt-1 block text-sm text-fg-muted">
 						{t("settings.reading.autoAdvanceDescription")}
 					</span>
 				</span>
