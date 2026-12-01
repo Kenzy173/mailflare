@@ -125,8 +125,9 @@ export default function DomainItemCard({
               <img
                 src={`https://${item.hostname}/favicon.ico`}
                 alt=""
-                className="absolute inset-0 size-full object-contain p-1"
-                onError={(event) => { event.currentTarget.hidden = true; }}
+                className="absolute inset-0 size-full object-contain p-1 opacity-0"
+                onLoad={(event) => event.currentTarget.classList.remove("opacity-0")}
+                onError={(event) => event.currentTarget.classList.add("opacity-0")}
               />
             </span>
             <div className="min-w-0">
