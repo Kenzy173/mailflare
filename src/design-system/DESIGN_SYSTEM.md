@@ -116,6 +116,7 @@ Modal with focus trap and Escape (Radix). `DialogContent` already limits its hei
 
 | `DialogContent` prop | Type | Default |
 | --- | --- | --- |
+| `placement` | `"center" \| "start"` | `"center"` |
 | `showCloseButton` | `boolean` | `true` |
 | `closeLabel`, `closeClassName`, `overlayClassName` | `string` | |
 

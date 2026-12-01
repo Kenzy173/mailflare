@@ -40,17 +40,21 @@ export function DialogContent({
 	children,
 	closeLabel,
 	overlayClassName,
+	placement = "center",
 	closeClassName,
 	showCloseButton = true,
 	...props
-}: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { closeLabel?: string; overlayClassName?: string; closeClassName?: string; showCloseButton?: boolean }) {
+}: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { closeLabel?: string; overlayClassName?: string; placement?: "center" | "start"; closeClassName?: string; showCloseButton?: boolean }) {
 	const { t } = useLanguage();
 	return (
 		<DialogPrimitive.Portal>
 			<DialogPrimitive.Overlay className={cn("dialog-overlay fixed inset-0 bg-black/35", zLayer.menuRaised, overlayClassName)} />
 			<DialogPrimitive.Content
 				className={cn(
-					"dialog-content fixed left-1/2 top-1/2 max-h-[calc(100dvh-2rem)] w-[min(520px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-2xl bg-surface p-4 shadow-xl md:p-6 max-md:max-w-[calc(100vw-2*max(1rem,env(safe-area-inset-left),env(safe-area-inset-right)))] max-md:max-h-[calc(100dvh-2*max(1rem,env(safe-area-inset-top),env(safe-area-inset-bottom)))]",
+					"dialog-content fixed overflow-y-auto overscroll-contain bg-surface shadow-xl",
+					placement === "start"
+						? "inset-y-0 start-0 w-72 max-w-full"
+						: "left-1/2 top-1/2 max-h-[calc(100dvh-2rem)] w-[min(520px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl p-4 md:p-6 max-md:max-w-[calc(100vw-2*max(1rem,env(safe-area-inset-left),env(safe-area-inset-right)))] max-md:max-h-[calc(100dvh-2*max(1rem,env(safe-area-inset-top),env(safe-area-inset-bottom)))]",
 					zLayer.menuRaised,
 					className,
 				)}

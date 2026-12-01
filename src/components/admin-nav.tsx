@@ -1,125 +1,179 @@
 "use client";
 
-import {
-  DatabaseBackup,
-  Globe2,
-  Activity,
-  Mail,
-  Settings,
-  Palette,
-  Users,
-  Route,
-  Webhook,
-  KeyRound,
-  Bot,
-  ShieldCheck,
-  ShieldAlert,
-} from "@/components/icons";
+import Link from "next/link";
+import { useState } from "react";
+import { ArrowLeft, ChevronDown, ChevronRight, Inbox, Menu, X } from "@/components/icons";
+import { Button, Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/design-system";
 import { cn } from "@/lib/utils";
-import { useLanguage } from "./language-provider";
 import type { TranslationKey } from "@/lib/i18n/types";
-import type { NavLink } from "./components-nav-types";
-import { useCurrentUser } from "@/hooks/use-current-user";
-import { NavItem } from "./components-nav";
-import { NavSectionHeader, useSectionOpen } from "./nav-section-header";
+import type { AdminNavigationState } from "./admin-navigation";
+import { useBranding } from "./branding-provider";
+import { useLanguage } from "./language-provider";
 import { SidebarFooter } from "./sidebar-footer";
-import { SidebarHeader } from "./sidebar-header";
-import { SidebarScaffold } from "./sidebar-scaffold";
-import { useSidebar } from "./sidebar-state";
+import { useMediaQuery } from "./sidebar-mobile-utils";
 
-type AdminLinkPermission = "primary" | "domains" | "users";
+const navLinkClass = "flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-fg-secondary transition-colors hover:bg-surface-muted hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+const currentClass = "bg-accent-tint text-accent-strong hover:bg-accent-tint hover:text-accent-strong";
 
-type AdminNavLink = {
-  href: string;
-  labelKey: TranslationKey;
-  icon: typeof Settings;
-  permission?: AdminLinkPermission;
+type RouteLinkProps = {
+	href: string;
+	labelKey: TranslationKey;
+	icon?: typeof Menu;
+	selected?: boolean;
+	current?: boolean;
+	inDrawer?: boolean;
 };
 
-// `id` names a section for its remembered open/closed state; it is not shown.
-const sections: { id?: string; labelKey?: TranslationKey; links: AdminNavLink[] }[] = [
-  {
-    // label: "Overview",
-    links: [{ href: "/admin", labelKey: "admin.nav.overview", icon: Settings }],
-  },
-  {
-    id: "Email",
-    labelKey: "admin.nav.email",
-    links: [
-      { href: "/mailboxes", labelKey: "admin.nav.mailboxes", icon: Mail },
-      { href: "/domains", labelKey: "admin.nav.domains", icon: Globe2, permission: "domains" },
-      { href: "/deliverability", labelKey: "admin.nav.deliverability", icon: ShieldAlert, permission: "domains" },
-      { href: "/routing", labelKey: "admin.nav.routing", icon: Route, permission: "domains" },
-      { href: "/webhooks", labelKey: "admin.nav.webhooks", icon: Webhook, permission: "primary" },
-      { href: "/spam-filter", labelKey: "admin.nav.spamFilter", icon: ShieldCheck, permission: "primary" },
-    ],
-  },
-  {
-    id: "Administration",
-    labelKey: "admin.nav.administration",
-    links: [
-      { href: "/api-keys", labelKey: "admin.nav.apiKeys", icon: KeyRound, permission: "primary" },
-      { href: "/general", labelKey: "admin.nav.general", icon: Settings, permission: "primary" },
-      { href: "/agent", labelKey: "admin.nav.agent", icon: Bot, permission: "primary" },
-      { href: "/accounts", labelKey: "admin.nav.accounts", icon: Users },
-      { href: "/activity", labelKey: "admin.nav.activity", icon: Activity, permission: "primary" },
-      { href: "/backups", labelKey: "admin.nav.backups", icon: DatabaseBackup, permission: "primary" },
-    ],
-  },
-  {
-    id: "Product",
-    labelKey: "admin.nav.product",
-    links: [
-      { href: "/branding", labelKey: "admin.nav.branding", icon: Palette, permission: "primary" },
-    ],
-  },
-];
-
-function AdminSection({ id, label, links, showDivider, minimal }: { id?: string; label?: string; links: NavLink[]; showDivider: boolean; minimal: boolean }) {
-  const [open, toggle] = useSectionOpen(`mailflare:nav:admin-section-open:${id ?? ""}`);
-  // Unlabelled sections have nothing to toggle; the icon rail always shows everything.
-  const expanded = minimal || !label || open;
-  return (
-    <section>
-      {showDivider && <hr className="mx-6 mb-3 border-neutral-200/70" />}
-      {!minimal && label && <NavSectionHeader label={label} open={open} onToggle={toggle} />}
-      {expanded && (
-        <div className="space-y-px">
-          {links.map((link) => (
-            <NavItem link={link} key={link.href} />
-          ))}
-        </div>
-      )}
-    </section>
-  );
+function RouteLink({ href, labelKey, icon: Icon, selected, current, inDrawer }: RouteLinkProps) {
+	const { t } = useLanguage();
+	const link = (
+		<Link href={href} aria-current={current ? "page" : undefined} className={cn(navLinkClass, selected && currentClass)}>
+			{Icon && <Icon size={17} className={cn("shrink-0", Icon === ArrowLeft && "rtl:rotate-180")} aria-hidden="true" />}
+			<span className="min-w-0 break-words">{t(labelKey)}</span>
+		</Link>
+	);
+	return inDrawer ? <DialogClose asChild>{link}</DialogClose> : link;
 }
 
-export function AdminNav({ className }: { className?: string }) {
-  const { t } = useLanguage();
-  const { minimal } = useSidebar();
-  const user = useCurrentUser();
+function SectionLinks({ navigation, inDrawer }: { navigation: AdminNavigationState; inDrawer?: boolean }) {
+	if (navigation.accountLinks.length > 0) {
+		return (
+			<>
+				<div className="mb-2 border-b border-line-subtle pb-2">
+					<RouteLink href="/accounts" labelKey="accountSettings.allAccounts" icon={ArrowLeft} inDrawer={inDrawer} />
+				</div>
+				{navigation.accountLinks.map((link) => (
+					<RouteLink key={link.href} {...link} current={link.href === navigation.pathname} selected={link.href === navigation.pathname} inDrawer={inDrawer} />
+				))}
+			</>
+		);
+	}
+	return navigation.activeGroup?.routes.map((route) => (
+		<RouteLink key={route.href} {...route} current={route.href === navigation.pathname} selected={route.href === navigation.activeSection?.href} inDrawer={inDrawer} />
+	));
+}
 
-  function canSee(link: AdminNavLink): boolean {
-    if (!link.permission) return true;
-    if (!user) return false;
-    if (link.permission === "primary") return user.isPrimaryAdmin;
-    if (link.permission === "domains") return user.isPrimaryAdmin || user.canManageDomains;
-    return user.isPrimaryAdmin || user.canManageUsers;
-  }
+export function AdminNav({ navigation }: { navigation: AdminNavigationState }) {
+	const { t } = useLanguage();
+	const { iconUrl } = useBranding();
+	const { activeGroup, accountId, visibleGroups } = navigation;
+	const sectionLabel = accountId ? "accountSettings.title" : activeGroup?.labelKey;
+	const showSection = activeGroup?.id === "email" || activeGroup?.id === "administration";
 
-  return (
-    <SidebarScaffold className={className} header={<SidebarHeader href="/inbox" label={t("account.admin")} />} footer={<SidebarFooter />}>
-      <div className={cn("admin-nav-links space-y-4", minimal && "space-y-2 pl-1")} data-expanded={!minimal || undefined}>
-        {sections.map((section, sectionIndex) => {
-          const links = section.links.filter(canSee).map(({ labelKey, ...link }): NavLink => ({ ...link, label: t(labelKey) }));
-          if (links.length === 0) return null;
+	return (
+		<div className="hidden min-h-0 shrink-0 xl:flex">
+			<div className="flex w-44 flex-col border-e border-line bg-surface">
+				<Link href="/inbox" aria-label={t("navigation.inbox")} className="flex h-16 shrink-0 items-center gap-2 border-b border-line px-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
+					<img src={iconUrl} alt="" width={28} height={28} className="shrink-0" />
+					<span className="truncate text-base font-semibold text-fg">{t("account.admin")}</span>
+				</Link>
+				<nav aria-label={t("admin.nav.sections")} className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-2">
+					{visibleGroups.map(({ id, labelKey, icon, routes }) => (
+						<RouteLink key={id} href={routes[0].href} labelKey={labelKey} icon={icon} selected={id === activeGroup?.id} current={!showSection && id === activeGroup?.id} />
+					))}
+				</nav>
+				<div className="border-t border-line pb-3"><SidebarFooter /></div>
+			</div>
+			{showSection && sectionLabel && (
+				<nav aria-label={t(sectionLabel)} className="flex w-56 min-w-0 flex-col border-e border-line bg-surface">
+					<div className="flex h-16 shrink-0 items-center border-b border-line px-4 text-sm font-semibold text-fg">{t(sectionLabel)}</div>
+					<div className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-2">
+						<SectionLinks navigation={navigation} />
+					</div>
+				</nav>
+			)}
+		</div>
+	);
+}
 
-          return (
-            // The first section has no label, so fall back to its first href for a stable key.
-            <AdminSection key={section.id ?? links[0].href} id={section.id} label={section.labelKey ? t(section.labelKey) : undefined} links={links} showDivider={minimal && sectionIndex > 0} minimal={minimal} />
-          );
-        })}
-      </div>
-    </SidebarScaffold>
-  );
+export function AdminMenu({ navigation }: { navigation: AdminNavigationState }) {
+	const { t } = useLanguage();
+	const wide = useMediaQuery("(min-width: 80rem)");
+	const [openedOn, setOpenedOn] = useState<string | null>(null);
+	const { pathname, activeGroup, activeSection, visibleGroups, accountId } = navigation;
+	const open = !wide && openedOn === pathname;
+	if (openedOn !== null && !open) setOpenedOn(null);
+
+	return (
+		<Dialog open={open} onOpenChange={(nextOpen) => setOpenedOn(nextOpen ? pathname : null)}>
+			<DialogTrigger asChild>
+				<Button type="button" variant="ghost" size="icon" className="size-11 shrink-0 rounded-lg xl:hidden" aria-label={t("navigation.openMenu")}>
+					<Menu size={20} aria-hidden="true" />
+				</Button>
+			</DialogTrigger>
+			<DialogContent placement="start" aria-describedby={undefined} showCloseButton={false} className="safe-area flex flex-col">
+				<div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-3">
+					<DialogTitle className="px-2">{t("admin.nav.sections")}</DialogTitle>
+					<DialogClose asChild>
+						<Button type="button" variant="ghost" size="icon" className="size-11 rounded-lg" aria-label={t("navigation.close")}>
+							<X size={20} aria-hidden="true" />
+						</Button>
+					</DialogClose>
+				</div>
+				<nav aria-label={t("admin.nav.sections")} className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-2">
+					{visibleGroups.map((group) => {
+						const { id, icon: Icon, labelKey, routes } = group;
+						const selected = id === activeGroup?.id;
+						if (id !== "email" && id !== "administration") {
+							return <RouteLink key={id} href={routes[0].href} labelKey={labelKey} icon={Icon} selected={selected} current={selected} inDrawer />;
+						}
+						return (
+							<details key={id} open={selected} className="group">
+								<summary className={cn(navLinkClass, "cursor-pointer list-none [&::-webkit-details-marker]:hidden", selected && "text-fg")}>
+									<Icon size={17} className="shrink-0" aria-hidden="true" />
+									<span className="min-w-0 flex-1">{t(selected && accountId ? "accountSettings.title" : labelKey)}</span>
+									<ChevronDown size={15} className="shrink-0 group-open:rotate-180" aria-hidden="true" />
+								</summary>
+								<div className="ms-4 space-y-1 border-s border-line ps-2">
+									{selected && accountId ? <SectionLinks navigation={navigation} inDrawer /> : routes.map((route) => (
+										<RouteLink key={route.href} {...route} selected={route.href === activeSection?.href} current={route.href === pathname} inDrawer />
+									))}
+								</div>
+							</details>
+						);
+					})}
+				</nav>
+				<div className="shrink-0 border-t border-line p-2">
+					<RouteLink href="/inbox" labelKey="navigation.inbox" icon={Inbox} inDrawer />
+					<SidebarFooter onOpenShortcuts={() => setOpenedOn(null)} />
+				</div>
+			</DialogContent>
+		</Dialog>
+	);
+}
+
+export function AdminBreadcrumbs({ navigation }: { navigation: AdminNavigationState }) {
+	const { t } = useLanguage();
+	const { activeGroup, activeSection, detailKey, route } = navigation;
+	const currentKey = detailKey ?? route?.labelKey;
+	const showGroup = activeGroup?.id === "email" || activeGroup?.id === "administration";
+	const showParent = activeSection && (detailKey || route?.parentHref);
+	const separator = <ChevronRight size={14} className="shrink-0 rtl:rotate-180" aria-hidden="true" />;
+	const crumbClass = "min-w-0 truncate rounded-md px-1 py-2 hover:bg-surface-muted focus-visible:outline-focus";
+
+	return (
+		<nav aria-label={t("admin.nav.breadcrumbs")} className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-fg-muted">
+			<Link href="/admin" className={cn(crumbClass, "shrink-0 font-medium text-fg-secondary")}>
+				{t("account.admin")}
+			</Link>
+			{showGroup && (
+				<span className="hidden min-w-0 items-center gap-1.5 sm:flex">
+					{separator}
+					<Link href={activeGroup.routes[0].href} className={crumbClass}>{t(activeGroup.labelKey)}</Link>
+				</span>
+			)}
+			{showParent && (
+				<span className="hidden min-w-0 items-center gap-1.5 sm:flex">
+					{separator}
+					<Link href={activeSection.href} className={crumbClass}>{t(activeSection.labelKey)}</Link>
+				</span>
+			)}
+			{currentKey && (
+				<>
+					{separator}
+					<span className="min-w-0 truncate font-medium text-fg" aria-current="page">{t(currentKey)}</span>
+				</>
+			)}
+		</nav>
+	);
 }

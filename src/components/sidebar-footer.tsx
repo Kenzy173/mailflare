@@ -4,9 +4,10 @@ import packageJson from "../../package.json";
 import { useSidebar } from "./sidebar-state";
 import { useShortcuts } from "./shortcuts";
 import { Keyboard } from "@/components/icons";
+import { Button } from "@/design-system";
 import { useLanguage } from "./language-provider";
 
-export function SidebarFooter() {
+export function SidebarFooter({ onOpenShortcuts }: { onOpenShortcuts?: () => void }) {
 	const { t } = useLanguage();
 	const { minimal } = useSidebar();
 	const { openHelpModal, shortcutsEnabled, shortcutsPreferenceLoading } = useShortcuts();
@@ -15,19 +16,23 @@ export function SidebarFooter() {
   return (
     <div className="px-3 pt-3 flex flex-col gap-2">
       {shortcutsEnabled && !shortcutsPreferenceLoading && (
-        <button
+        <Button
           type="button"
-          onClick={openHelpModal}
-          className="flex items-center justify-between w-full px-2.5 py-1.5 text-xs text-neutral-500 hover:text-neutral-800 hover:bg-neutral-200/60 rounded-lg transition-colors"
+          variant="ghost"
+          onClick={() => {
+            onOpenShortcuts?.();
+            openHelpModal();
+          }}
+          className="h-auto min-h-8 w-full justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs font-normal text-fg-muted hover:bg-surface-muted hover:text-fg"
         >
           <span className="flex items-center gap-1.5">
-            <Keyboard className="w-3.5 h-3.5 text-neutral-400" />
+            <Keyboard className="size-3.5 text-fg-subtle" aria-hidden="true" />
             {t("navigation.shortcuts")}
           </span>
-          <kbd className="px-1.5 py-0.5 font-mono text-[10px] bg-white border border-neutral-200 rounded text-neutral-500 shadow-2xs">
+          <kbd className="rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-xs text-fg-muted">
             ?
           </kbd>
-        </button>
+        </Button>
       )}
       <PoweredBy />
     </div>

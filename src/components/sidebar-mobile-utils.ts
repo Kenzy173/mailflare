@@ -7,7 +7,7 @@ const singleColumnQuery = "(max-width: 768px)";
 const desktopQuery = "(min-width: 1024px)";
 const hoverQuery = "(hover: hover) and (pointer: fine)";
 
-function useMediaQuery(query: string): boolean {
+export function useMediaQuery(query: string): boolean {
 	const subscribe = useCallback((onChange: () => void) => {
 		const media = window.matchMedia(query);
 		media.addEventListener("change", onChange);

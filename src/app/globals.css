@@ -518,15 +518,7 @@ body:has([data-mailbox-selector], [data-about-page]) > .public-about-footer {
 	display: none;
 }
 
-/* Admin navigation and content use the same surfaces across routes. */
-.admin-nav-links[data-expanded] a {
-	@apply ms-3 rounded-lg ps-3;
-}
-
-.admin-nav-links a[aria-current="page"] {
-	@apply bg-accent-tint font-semibold text-accent-strong;
-}
-
+/* Admin pages share a heading and content surface. */
 .admin-workspace h1 {
 	@apply text-2xl font-semibold tracking-tight text-fg md:text-3xl;
 }

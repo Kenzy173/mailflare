@@ -1,15 +1,11 @@
 "use client";
 
-import { PageHeader } from "@/design-system";
-import { useEffect, useState } from "react";
+import { Button, Input, Label, PageHeader, Switch } from "@/design-system";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { Upload } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Input } from "@/components/ui/input";
 import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
-import { Label } from "@/components/ui/label";
 import { useSecurityStatus } from "@/components/settings/security-status-store";
 import { StepUpDialog } from "@/components/settings/step-up-dialog";
 import type { ManagedAccount } from "./types";
@@ -32,6 +28,7 @@ export default function AccountDetailsPage() {
 	const [saving, setSaving] = useState(false);
 	const [message, setMessage] = useState<string | null>(null);
 	const [avatarVersion, setAvatarVersion] = useState(0);
+	const avatarInput = useRef<HTMLInputElement>(null);
 	// The address as stored: changing it asks the administrator to confirm it is them.
 	const [savedForwarding, setSavedForwarding] = useState<string | null>(null);
 	const [confirmingForwarding, setConfirmingForwarding] = useState(false);
@@ -97,13 +94,23 @@ export default function AccountDetailsPage() {
 						)}
 					</span>
 					{account.editable && (
-						<Label className="cursor-pointer">
-							<span className="inline-flex h-9 items-center gap-2 rounded-md border border-neutral-200 px-3 text-sm">
-								<Upload className="h-4 w-4" />
+						<>
+							<Input
+								ref={avatarInput}
+								type="file"
+								accept="image/jpeg,image/png,image/webp,image/gif"
+								className="hidden"
+								onChange={(event) => {
+									const file = event.target.files?.[0];
+									event.target.value = "";
+									void uploadAvatar(file);
+								}}
+							/>
+							<Button type="button" variant="outline" onClick={() => avatarInput.current?.click()}>
+								<Upload className="size-4" aria-hidden="true" />
 								{t("account.changeAvatar")}
-							</span>
-							<Input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={(event) => void uploadAvatar(event.target.files?.[0])} />
-						</Label>
+							</Button>
+						</>
 					)}
 				</div>
 				<div className="space-y-2">
