@@ -55,6 +55,7 @@ export function EmailHtmlRenderer({ html, className, dense = false, preserveLead
 		setHasRemote(prepared.hasRemote);
 		const widthLimit = `--${prepared.rootTag}-width-limit`;
 		const tableWidth = `--${prepared.rootTag}-table-width`;
+		const paddingLimit = `--${prepared.rootTag}-padding-limit`;
 		const base = document.createElement("style");
 		base.textContent = `${BASE_STYLE}\n${prepared.rootTag} { display:block; font:var(--text-sm, 0.875rem)/1.5 Arial,sans-serif; color:#202124; background:#fff; color-scheme:light; }\n${prepared.bodyTag} { display:block; }\n:host(.mf-dark) ${prepared.rootTag} { background:transparent; }\n:host(.mf-dense) ${prepared.rootTag} { background:transparent; }`;
 		base.textContent += `
@@ -64,18 +65,45 @@ export function EmailHtmlRenderer({ html, className, dense = false, preserveLead
 }`;
 		const content = document.createElement("template");
 		content.innerHTML = collapseQuotedEmailHtml(prepared.html, preserveLeadingQuote, quoteToggleLabel) ?? "";
+		const layoutTables = content.content.querySelectorAll<HTMLTableElement>('table[role="presentation"], table[role="none"]');
+		const layoutWidths = new Set<string>();
 		// WebKit can ignore max-width on a table. Clamp fixed widths on layout
 		// tables only, and let authored CSS override legacy width attributes.
-		for (const table of content.content.querySelectorAll<HTMLTableElement>('table[role="presentation"], table[role="none"]')) {
+		for (const table of layoutTables) {
 			const inlineWidth = table.style.width;
 			const fixedWidth = /^(\d+(?:\.\d+)?)(?:px)?$/i.exec((inlineWidth || table.getAttribute("width") || "").trim());
 			if (!fixedWidth) continue;
 			const pixels = `${fixedWidth[1]}px`;
+			layoutWidths.add(pixels);
+			table.setAttribute("data-mailflare-layout-width", pixels);
 			if (inlineWidth) {
 				table.style.setProperty("width", `min(${pixels}, var(${widthLimit}, ${pixels}))`, table.style.getPropertyPriority("width"));
 			} else {
 				table.style.setProperty(tableWidth, pixels);
 				table.setAttribute("data-mailflare-reader-fit", "");
+			}
+		}
+		if (layoutWidths.size) {
+			base.textContent += `
+:host { container:mailflare-email / inline-size; }
+@media (width < 48rem) {
+	${[...layoutWidths].map(width =>
+		`@container mailflare-email (width < ${width}) {
+			table[data-mailflare-layout-width="${width}"] { ${paddingLimit}:12px; }
+		}`).join("\n")}
+}`;
+			// The limit inherits through fluid sections inside a fitted layout.
+			// Only adjust authored side padding on layout tables and their cells.
+			for (const table of layoutTables) {
+				if (!table.closest("table[data-mailflare-layout-width]")) continue;
+				const cells = Array.from(table.rows).flatMap(row => Array.from(row.cells));
+				for (const { style } of [table, ...cells]) {
+					for (const side of ["padding-left", "padding-right", "padding-inline-start", "padding-inline-end"]) {
+						const padding = style.getPropertyValue(side);
+						if (!/^(?:\d+(?:\.\d+)?|\.\d+)px$/i.test(padding) || parseFloat(padding) <= 12) continue;
+						style.setProperty(side, `min(${padding}, var(${paddingLimit}, ${padding}))`, style.getPropertyPriority(side));
+					}
+				}
 			}
 		}
 		root.replaceChildren(base, content.content);
