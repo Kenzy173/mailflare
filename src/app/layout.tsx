@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Geist_Mono, Inter } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { LanguageProvider } from "@/components/language-provider";
 import { DEFAULT_LOCALE, getDirection } from "@/lib/i18n/utils";
@@ -12,8 +12,8 @@ import { selfHostedFeaturesEnabled } from "@/lib/licenses/service";
 import { getHomeBranding } from "./home-server-utils";
 import "./globals.css";
 
-const inter = Inter({
-	variable: "--font-inter",
+const geistSans = Geist({
+	variable: "--font-geist-sans",
 	subsets: ["latin"],
 });
 
@@ -66,7 +66,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 	const branding = await getHomeBranding();
 	const selfHostedFeatures = selfHostedFeaturesEnabled(getEnv());
 	return (
-		<html lang={locale} dir={getDirection(locale)} className={`${inter.variable} ${geistMono.variable} font-sans`} data-remote-image-proxy="enabled" suppressHydrationWarning>
+		<html lang={locale} dir={getDirection(locale)} className={`${geistSans.variable} ${geistMono.variable} font-sans`} data-remote-image-proxy="enabled" suppressHydrationWarning>
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: sidebarBootstrapScript }} />
 				<script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
