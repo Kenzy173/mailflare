@@ -84,6 +84,8 @@ interface CloudflareEnv {
 	CRON_SECRET?: string;
 	/** Shared secret the Cloudflare email relay signs inbound webhooks with (self-hosted only). */
 	INBOUND_WEBHOOK_SECRET?: string;
+	/** Allows the portfolio form to deliver to the Connect mailbox. */
+	PORTFOLIO_CONTACT_SECRET?: string;
 	/** "1" refuses relays that do not sign the header map with a timestamp (relay Worker v2). */
 	INBOUND_REQUIRE_SIGNED_HEADERS?: string;
 	/** Cloudflare account id, needed for the Email Sending REST API off Workers. */
