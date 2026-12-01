@@ -53,10 +53,31 @@ export function EmailHtmlRenderer({ html, className, dense = false, preserveLead
 			proxyRemote: document.documentElement.dataset.remoteImageProxy !== "disabled",
 		});
 		setHasRemote(prepared.hasRemote);
+		const widthLimit = `--${prepared.rootTag}-width-limit`;
+		const tableWidth = `--${prepared.rootTag}-table-width`;
 		const base = document.createElement("style");
 		base.textContent = `${BASE_STYLE}\n${prepared.rootTag} { display:block; font:var(--text-sm, 0.875rem)/1.5 Arial,sans-serif; color:#202124; background:#fff; color-scheme:light; }\n${prepared.bodyTag} { display:block; }\n:host(.mf-dark) ${prepared.rootTag} { background:transparent; }\n:host(.mf-dense) ${prepared.rootTag} { background:transparent; }`;
+		base.textContent += `
+@media (width < 48rem) {
+	${prepared.bodyTag} { overflow-wrap:anywhere; ${widthLimit}:100%; }
+	:where(table[data-mailflare-reader-fit]) { width:min(100%, var(${tableWidth})); }
+}`;
 		const content = document.createElement("template");
 		content.innerHTML = collapseQuotedEmailHtml(prepared.html, preserveLeadingQuote, quoteToggleLabel) ?? "";
+		// WebKit can ignore max-width on a table. Clamp fixed widths on layout
+		// tables only, and let authored CSS override legacy width attributes.
+		for (const table of content.content.querySelectorAll<HTMLTableElement>('table[role="presentation"], table[role="none"]')) {
+			const inlineWidth = table.style.width;
+			const fixedWidth = /^(\d+(?:\.\d+)?)(?:px)?$/i.exec((inlineWidth || table.getAttribute("width") || "").trim());
+			if (!fixedWidth) continue;
+			const pixels = `${fixedWidth[1]}px`;
+			if (inlineWidth) {
+				table.style.setProperty("width", `min(${pixels}, var(${widthLimit}, ${pixels}))`, table.style.getPropertyPriority("width"));
+			} else {
+				table.style.setProperty(tableWidth, pixels);
+				table.setAttribute("data-mailflare-reader-fit", "");
+			}
+		}
 		root.replaceChildren(base, content.content);
 		const mailBody = root.querySelector(prepared.bodyTag);
 		// An LTR scroller cannot reach left-side overflow from an RTL email.
