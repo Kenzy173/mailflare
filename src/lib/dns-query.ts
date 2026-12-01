@@ -10,7 +10,14 @@ type DohAnswer = {
 type DohResponse = {
 	Status: number;
 	Answer?: DohAnswer[];
+	Comment?: string | string[];
 };
+
+export class DnsResponseError extends Error {
+	constructor(readonly status: number, readonly refused: boolean) {
+		super(`DNS resolver returned status ${status}`);
+	}
+}
 
 const DOH_ENDPOINT = "https://cloudflare-dns.com/dns-query";
 const DOH_TIMEOUT_MS = 5000;
@@ -81,11 +88,16 @@ export async function queryDns(name: string, type: DnsQueryType): Promise<string
 			},
 		);
 		if (!response.ok) {
-			throw new Error(`DNS query for ${name} ${type} failed (${response.status})`);
+			throw new Error(`DNS resolver HTTP request failed (${response.status})`);
 		}
 		const json = (await response.json()) as DohResponse;
 		if (json.Status !== 0 && json.Status !== 3) {
-			throw new Error(`DNS query for ${name} ${type} returned status ${json.Status}`);
+			// A recursive resolver can report SERVFAIL when an authoritative server replies REFUSED.
+			const comments = Array.isArray(json.Comment) ? json.Comment : [json.Comment];
+			const refused = json.Status === 5 || (json.Status === 2 && comments.some(
+				(comment) => typeof comment === "string" && /\b(?:returned\s+|rcode=)REFUSED\b/i.test(comment),
+			));
+			throw new DnsResponseError(json.Status, refused);
 		}
 		// An A/AAAA lookup answers with a first CNAME record alongside the
 		// requested type, so keep only records that match what was asked for.

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { appSettings } from "@/db/schema";
-import { queryDns } from "@/lib/dns-query";
+import { DnsResponseError, queryDns } from "@/lib/dns-query";
 import type { SpamBrand, SpamIntelligenceConfig, SpamIntelligenceStatus } from "./types";
 
 export const SPAM_SETTINGS_ID = "default";
@@ -76,13 +76,17 @@ export async function saveSpamIntelligenceSettings(env: CloudflareEnv, values: P
 	await getDb(env).insert(appSettings).values({ id: SPAM_SETTINGS_ID, ...set }).onConflictDoUpdate({ target: appSettings.id, set });
 }
 
-/**
- * Spamhaus answers its permanent test entry 127.0.0.2 with a listing for any working key; an unknown key gets
- * no answer and a blocked one an error code in 127.255.255.0/24.
- */
-export async function checkSpamhausKey(key: string): Promise<boolean> {
-	const answers = await queryDns(`2.0.0.127.${key}.zen.dq.spamhaus.net`, "A");
-	return answers.some((answer) => answer.startsWith("127.0.0.") && answer !== "127.0.0.1");
+/** A reply covering the permanent 127.0.0.2 test entry confirms ZEN access. */
+export async function checkSpamhausKey(key: string): Promise<"accepted" | "format" | "disabled" | "refused" | "rejected" | "unavailable"> {
+	if (!/^[a-z0-9]{26}$/i.test(key)) return "format";
+	try {
+		const answers = await queryDns(`2.0.0.127.${key}.zen.dq.spamhaus.net`, "A");
+		if (answers.includes("127.255.255.250")) return "disabled";
+		if (answers.includes("127.255.255.251")) return "refused";
+		return answers.some((answer) => /^127\.0\.0\.(?:2|3|4|5|6|7|8|9|10|11|30)$/.test(answer)) ? "accepted" : "rejected";
+	} catch (error) {
+		return error instanceof DnsResponseError && error.refused ? "refused" : "unavailable";
+	}
 }
 
 /** abuse.ch rejects an unknown Auth-Key with 401; any other answer means the key was accepted. */

@@ -9,13 +9,20 @@ const keySchema = z.string().trim().min(8).max(200).regex(/^[A-Za-z0-9_-]+$/);
 
 const schema = z.object({
 	/** null removes the saved key. */
-	spamhausDqsKey: keySchema.nullable().optional(),
+	spamhausDqsKey: z.string().trim().min(1).max(200).nullable().optional(),
 	abuseChAuthKey: keySchema.nullable().optional(),
 	domainAge: z.boolean().optional(),
 	brands: z.array(spamBrandSchema).max(MAX_SPAM_BRANDS).optional(),
 });
 
 const noStore = { "Cache-Control": "no-store" };
+const spamhausErrors = {
+	format: "Enter the 26-character DQS query key from your Spamhaus account.",
+	disabled: "Spamhaus reports that this DQS key is disabled. Check its status in your Spamhaus account.",
+	refused: "Spamhaus refused the ZEN lookup. Confirm your DQS key is active and includes ZEN access.",
+	rejected: "Spamhaus did not confirm this DQS key. Check the key and its ZEN access in your Spamhaus account.",
+	unavailable: "The DNS resolver could not complete the Spamhaus check. Please try again.",
+};
 
 async function authorize(request: Request, mutation: boolean) {
 	const env = getEnv();
@@ -43,9 +50,10 @@ export async function PUT(request: Request) {
 	}
 
 	if (input.spamhausDqsKey) {
-		const valid = await checkSpamhausKey(input.spamhausDqsKey).catch(() => null);
-		if (valid === null) return Response.json({ error: "Could not reach Spamhaus to check the key" }, { status: 502 });
-		if (!valid) return Response.json({ error: "Spamhaus did not accept this DQS key" }, { status: 400 });
+		const result = await checkSpamhausKey(input.spamhausDqsKey);
+		if (result !== "accepted") {
+			return Response.json({ error: spamhausErrors[result] }, { status: result === "unavailable" ? 502 : 400, headers: noStore });
+		}
 	}
 	if (input.abuseChAuthKey) {
 		const valid = await checkAbuseChKey(input.abuseChAuthKey).catch(() => null);

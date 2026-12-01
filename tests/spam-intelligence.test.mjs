@@ -19,7 +19,7 @@ await build({
 			`export { ExternalSpamIntelligenceProvider } from "./src/lib/spam/providers/external";`,
 			`export { readSesTrace } from "./src/lib/email/provider-trace";`,
 			`export { parseSesNotification } from "./src/lib/aws/ses-notification";`,
-			`export { getSpamIntelligenceConfig } from "./src/lib/spam/settings";`,
+			`export { checkSpamhausKey, getSpamIntelligenceConfig } from "./src/lib/spam/settings";`,
 			`export { formatBrandLines, parseBrandLines } from "./src/app/(admin)/spam-filter/utils";`,
 		].join("\n"),
 		resolveDir: root,
@@ -144,6 +144,32 @@ function stubFetch(routes) {
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 const dns = (...addresses) => json({ Status: addresses.length ? 0 : 3, Answer: addresses.map((data) => ({ name: "x", type: 1, TTL: 60, data })) });
+
+test("DQS validation distinguishes malformed, refused, disabled, and working keys", async (t) => {
+	const key = "abcdefghijklmnopqrstuvwxyz";
+	let response = dns("127.0.0.2", "127.0.0.4", "127.0.0.10");
+	const lookup = t.mock.method(globalThis, "fetch", async (url) => {
+		assert.equal(new URL(url).searchParams.get("name"), `2.0.0.127.${key}.zen.dq.spamhaus.net`);
+		return response;
+	});
+	assert.equal(await spam.checkSpamhausKey(`${key}.zen.dq.spamhaus.net`), "format");
+	assert.equal(lookup.mock.callCount(), 0);
+	assert.equal(await spam.checkSpamhausKey(key), "accepted");
+	response = dns("127.255.255.250");
+	assert.equal(await spam.checkSpamhausKey(key), "disabled");
+	response = dns("127.255.255.251");
+	assert.equal(await spam.checkSpamhausKey(key), "refused");
+	response = dns();
+	assert.equal(await spam.checkSpamhausKey(key), "rejected");
+	response = json({ Status: 5 });
+	assert.equal(await spam.checkSpamhausKey(key), "refused");
+	response = json({ Status: 2, Comment: ["EDE(22): No Reachable Authority", "EDE(23): Network Error returned REFUSED"] });
+	assert.equal(await spam.checkSpamhausKey(key), "refused");
+	response = json({ Status: 2, Comment: "No Reachable Authority" });
+	assert.equal(await spam.checkSpamhausKey(key), "unavailable");
+	response = json({}, 503);
+	assert.equal(await spam.checkSpamhausKey(key), "unavailable");
+});
 
 test("the external provider combines Spamhaus, URLhaus and RDAP and caches each answer", async () => {
 	const registered = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
