@@ -20,6 +20,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const user = useCurrentUser();
   const location = getAdminRoute(pathname);
   const navigation = getAdminNavigation(location, user);
+  const isOverview = location.groupId === "overview";
 
   return (
     <AuthGuard requireMailbox requireRole="admin" requirePrimary={location.route?.permission === "primary"}>
@@ -38,8 +39,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     <LicenseIndicator />
                     <MailboxSelector />
                   </header>
-                  <main id="main-content" tabIndex={-1} className="admin-workspace min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-24 focus:outline-none md:px-6 md:py-8 lg:px-8">
-                    <div className="mx-auto w-full max-w-6xl">{children}</div>
+                  <main id="main-content" tabIndex={-1} data-admin-settings={isOverview ? undefined : ""} className="admin-workspace min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-24 focus:outline-none md:px-6 md:py-8 lg:px-8">
+                    <div className={isOverview ? "mx-auto w-full max-w-6xl" : "mx-auto w-full max-w-5xl"}>{children}</div>
                   </main>
                 </div>
                 <FloatingComposer />

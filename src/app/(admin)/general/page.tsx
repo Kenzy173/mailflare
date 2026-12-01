@@ -1,13 +1,9 @@
 "use client";
 
-import { PageHeader } from "@/design-system";
+import { Button, Input, Label, PageHeader, Panel, PanelSection, Switch } from "@/design-system";
+import { ChevronDown } from "@/components/icons";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { loadGeneralSettings, saveGeneralSettings } from "./utils";
 
 export default function GeneralSettingsPage() {
@@ -73,35 +69,67 @@ export default function GeneralSettingsPage() {
 		} finally { setDavSaving(false); }
 	}
 
-	return <div className="space-y-6">
-		<PageHeader title={t("general.title")} description={t("general.description")} />
-		<Card className="rounded-3xl border-0 bg-white p-6">
-			<CardHeader className="py-0"><CardTitle>{t("general.attachments")}</CardTitle></CardHeader>
-			<CardContent className="pt-6"><form onSubmit={save} className="space-y-4">
-				<div className="space-y-2"><Label htmlFor="attachment-limit">{t("general.maxAttachments")}</Label><Input id="attachment-limit" type="number" min="1" max={ceilingMb} step="1" value={maxMb} onChange={(event) => setMaxMb(Number(event.target.value))} disabled={!loaded || saving} className="max-w-40" required /><p className="text-sm text-neutral-500">{t("general.appliesToMax", { max: ceilingMb })}</p></div>
-				<div className="space-y-2 rounded-xl bg-neutral-50 p-4 text-sm text-neutral-700"><p>{t("general.cloudflareLimit")}</p><p>{t("general.largeFiles")}</p><p>{t("general.largeFilesOthers")}</p></div>
-				{status && <p role="status" className="text-sm text-neutral-700">{status}</p>}
-				<Button type="submit" disabled={!loaded || saving || !Number.isInteger(maxMb) || maxMb < 1 || maxMb > ceilingMb}>{saving ? t("common.saving") : t("general.save")}</Button>
-			</form></CardContent>
-		</Card>
-		<Card className="rounded-3xl border-0 bg-white p-6">
-			<CardHeader className="py-0"><CardTitle>{t("general.drive")}</CardTitle></CardHeader>
-			<CardContent className="pt-6"><form onSubmit={saveDrive} className="space-y-4">
-				<div className="flex items-center gap-3"><Switch id="drive-unlimited" checked={unlimited} onCheckedChange={setUnlimited} disabled={!loaded || driveSaving} /><Label htmlFor="drive-unlimited">{t("general.driveUnlimited")}</Label></div>
-				{!unlimited && <div className="space-y-2"><Label htmlFor="drive-limit">{t("general.driveLimit")}</Label><Input id="drive-limit" type="number" min="0.01" max="1000000" step="any" value={limitGb} onChange={(event) => setLimitGb(Number(event.target.value))} disabled={!loaded || driveSaving} className="max-w-40" required /></div>}
-				<p className="text-sm text-neutral-500">{t("general.driveHint")}</p>
-				{driveStatus && <p role="status" className="text-sm text-neutral-700">{driveStatus}</p>}
-				<Button type="submit" disabled={!loaded || driveSaving || (!unlimited && !(limitGb > 0))}>{driveSaving ? t("common.saving") : t("general.save")}</Button>
-			</form></CardContent>
-		</Card>
-		<Card className="rounded-3xl border-0 bg-white p-6">
-			<CardHeader className="py-0"><CardTitle>{t("general.dav")}</CardTitle></CardHeader>
-			<CardContent className="pt-6"><form onSubmit={saveDav} className="space-y-4">
-				<div className="flex items-center gap-3"><Switch id="dav-enabled" checked={davEnabled} onCheckedChange={setDavEnabled} disabled={!loaded || davSaving} /><Label htmlFor="dav-enabled">{t("general.davEnabled")}</Label></div>
-				<p className="text-sm text-neutral-500">{t("general.davHint")}</p>
-				{davStatus && <p role="status" className="text-sm text-neutral-700">{davStatus}</p>}
-				<Button type="submit" disabled={!loaded || davSaving}>{davSaving ? t("common.saving") : t("general.save")}</Button>
-			</form></CardContent>
-		</Card>
-	</div>;
+	return (
+		<div data-admin-form className="space-y-6">
+			<PageHeader title={t("general.title")} description={t("general.description")} />
+			<Panel padding="none" className="divide-y divide-line-subtle p-4 sm:p-5">
+				<PanelSection title={t("general.attachments")} className="[&_h3]:leading-snug">
+					<form onSubmit={save} className="space-y-4">
+						<div className="space-y-2">
+							<Label htmlFor="attachment-limit">{t("general.maxAttachments")}</Label>
+							<Input id="attachment-limit" type="number" min="1" max={ceilingMb} step="1" value={maxMb} onChange={(event) => setMaxMb(Number(event.target.value))} disabled={!loaded || saving} className="max-w-40" required />
+							<p className="text-sm text-fg-muted">{t("general.appliesToMax", { max: ceilingMb })}</p>
+						</div>
+						<details className="group rounded-lg border border-line-subtle px-3">
+							<summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-md text-sm font-medium text-fg-secondary focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
+								{t("general.attachmentHelp")}
+								<ChevronDown size={16} className="shrink-0 group-open:rotate-180" aria-hidden="true" />
+							</summary>
+							<div className="space-y-2 border-t border-line-subtle py-3 text-sm leading-relaxed text-fg-muted">
+								<p>{t("general.cloudflareLimit")}</p>
+								<p>{t("general.largeFiles")}</p>
+								<p>{t("general.largeFilesOthers")}</p>
+							</div>
+						</details>
+						{status && <p role="status" className="text-sm text-fg-secondary">{status}</p>}
+						<Button type="submit" variant="outline" disabled={!loaded || saving || !Number.isInteger(maxMb) || maxMb < 1 || maxMb > ceilingMb}>
+							{saving ? t("common.saving") : t("general.save")}
+						</Button>
+					</form>
+				</PanelSection>
+				<PanelSection title={t("general.drive")}>
+					<form onSubmit={saveDrive} className="space-y-4">
+						<div className="flex items-center gap-3">
+							<Switch id="drive-unlimited" checked={unlimited} onCheckedChange={setUnlimited} disabled={!loaded || driveSaving} className="shrink-0" />
+							<Label htmlFor="drive-unlimited">{t("general.driveUnlimited")}</Label>
+						</div>
+						{!unlimited && (
+							<div className="space-y-2">
+								<Label htmlFor="drive-limit">{t("general.driveLimit")}</Label>
+								<Input id="drive-limit" type="number" min="0.01" max="1000000" step="any" value={limitGb} onChange={(event) => setLimitGb(Number(event.target.value))} disabled={!loaded || driveSaving} className="max-w-40" required />
+							</div>
+						)}
+						<p className="text-sm text-fg-muted">{t("general.driveHint")}</p>
+						{driveStatus && <p role="status" className="text-sm text-fg-secondary">{driveStatus}</p>}
+						<Button type="submit" variant="outline" disabled={!loaded || driveSaving || (!unlimited && !(limitGb > 0))}>
+							{driveSaving ? t("common.saving") : t("general.save")}
+						</Button>
+					</form>
+				</PanelSection>
+				<PanelSection title={t("general.dav")}>
+					<form onSubmit={saveDav} className="space-y-4">
+						<div className="flex items-center gap-3">
+							<Switch id="dav-enabled" checked={davEnabled} onCheckedChange={setDavEnabled} disabled={!loaded || davSaving} className="shrink-0" />
+							<Label htmlFor="dav-enabled" className="leading-snug">{t("general.davEnabled")}</Label>
+						</div>
+						<p className="text-sm text-fg-muted">{t("general.davHint")}</p>
+						{davStatus && <p role="status" className="text-sm text-fg-secondary">{davStatus}</p>}
+						<Button type="submit" variant="outline" disabled={!loaded || davSaving}>
+							{davSaving ? t("common.saving") : t("general.save")}
+						</Button>
+					</form>
+				</PanelSection>
+			</Panel>
+		</div>
+	);
 }

@@ -8,7 +8,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ban, Forward, Inbox, Info, Pencil, Plus, Trash2 } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/design-system";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
 	Dialog,
@@ -142,15 +142,15 @@ export function DomainRouting({ domain }: DomainRoutingProps = {}) {
 	const loading = (!domain && isMailboxLoading) || rules.isLoading;
 
 	return (
-		<div className="space-y-6">
-			<div className={cn("flex flex-wrap items-end justify-between gap-4", headerClass)}>
+		<div data-admin-routing={domain ? "" : undefined} className="space-y-5">
+			<div className={cn("flex flex-wrap items-end justify-between gap-3", headerClass)}>
 				<div>
 					<div className="flex items-center gap-2">
-						<h2 className="text-2xl font-semibold">{t("routing.title")}</h2>
+						<h2 className={domain ? "text-base font-semibold text-fg" : "text-2xl font-semibold"}>{t("routing.title")}</h2>
 						<Tooltip label={t("routing.about")}>
-							<button type="button" aria-label={t("routing.aboutLabel")} className="text-neutral-400 hover:text-neutral-700">
-								<Info className="h-4 w-4" />
-							</button>
+							<Button type="button" variant="ghost" size="icon" aria-label={t("routing.aboutLabel")} className="size-8 text-fg-muted">
+								<Info className="size-4" aria-hidden="true" />
+							</Button>
 						</Tooltip>
 					</div>
 					<p className="mt-1 text-sm text-neutral-500">{t("routing.rulesFor", { host: hostname || t("routing.selectInbox") })}</p>
@@ -169,7 +169,7 @@ export function DomainRouting({ domain }: DomainRoutingProps = {}) {
 					</CardContent>
 				</Card>
 			) : (
-				<div className="space-y-1 overflow-hidden rounded-3xl">
+				<div className={domain ? "divide-y divide-line-subtle overflow-hidden rounded-xl border border-line bg-surface" : "space-y-1 overflow-hidden rounded-3xl"}>
 					{(remove.error ?? toggle.error) && (
 						<p role="alert" className="bg-white px-6 py-3 text-sm text-red-600">{(remove.error ?? toggle.error)?.message}</p>
 					)}
@@ -457,11 +457,11 @@ function RuleSection({
 	const { t } = useLanguage();
 	return (
 		<Card className={`${className} border-0 bg-white px-6`}>
-			<CardHeader>
+			<CardHeader data-routing-rule-heading>
 				<div className="flex items-center gap-2">
 					<CardTitle className="text-xs uppercase">{title}</CardTitle>
 					<Tooltip label={description}>
-						<button type="button" aria-label={description} className="text-neutral-500"><Info className="h-4 w-4" /></button>
+						<Button type="button" variant="ghost" size="icon" aria-label={description} className="size-8 text-fg-muted"><Info className="size-4" aria-hidden="true" /></Button>
 					</Tooltip>
 				</div>
 			</CardHeader>

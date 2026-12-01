@@ -75,19 +75,19 @@ export default function AccountDetailsPage() {
 		}
 	}
 
-	if (!account) return <p className="text-sm text-neutral-500">{message ?? t("account.loadingAccount")}</p>;
+	if (!account) return <p className="text-sm text-fg-muted">{message ?? t("account.loadingAccount")}</p>;
 
 	return (
-		<div className="space-y-6">
+		<div data-admin-form className="space-y-6">
 			<PageHeader title={t("account.detailsTitle")} description={t("account.detailsDescription")} />
-			<section data-admin-panel className="space-y-5 rounded-3xl bg-white p-6">
+			<section data-admin-panel className="space-y-5 p-6">
 				{!account.editable && (
-					<p className="rounded-2xl bg-neutral-50 p-4 text-sm text-neutral-500">
+					<p className="rounded-lg bg-surface-subtle p-4 text-sm text-fg-muted">
 						{t("account.noPermission")}
 					</p>
 				)}
 				<div className="flex items-center gap-4">
-					<span className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-xl font-semibold text-blue-700">
+					<span className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-xl font-semibold text-accent-strong">
 						{account.name.charAt(0).toUpperCase()}
 						{account.hasAvatar && (
 							<ProgressiveAvatarImage src={getManagedAccountAvatarUrl(id, avatarVersion)} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -115,7 +115,7 @@ export default function AccountDetailsPage() {
 				</div>
 				<div className="space-y-2">
 					<Label htmlFor="account-email">{t("auth.email")}</Label>
-					<Input id="account-email" value={account.email} readOnly className="bg-neutral-50 text-neutral-500" />
+					<Input id="account-email" value={account.email} readOnly className="bg-surface-subtle text-fg-muted" />
 				</div>
 				<div className="space-y-2">
 					<Label htmlFor="account-name">{t("common.name")}</Label>
@@ -131,14 +131,14 @@ export default function AccountDetailsPage() {
 						onChange={(event) => setAccount({ ...account, forwardingEmail: event.target.value || null })}
 						placeholder="destination@example.com"
 					/>
-					<p className="text-xs leading-5 text-neutral-500">
+					<p className="text-xs leading-5 text-fg-muted">
 						{t("settings.forwarding.hint")}
 					</p>
 				</div>}
-				<div className="flex items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+				<div className="flex items-center justify-between gap-4 rounded-lg border border-line-subtle bg-surface-subtle p-4">
 					<div className="space-y-1">
-						<Label htmlFor="account-enabled" className="font-semibold text-neutral-900">{t("account.enabled")}</Label>
-						<p id="account-enabled-description" className="text-xs leading-5 text-neutral-500">
+						<Label htmlFor="account-enabled" className="font-semibold text-fg">{t("account.enabled")}</Label>
+						<p id="account-enabled-description" className="text-xs leading-5 text-fg-muted">
 							{account.isPrimaryAdmin ? t("account.primaryAlwaysEnabled") : t("account.allowSignIn")}
 						</p>
 					</div>
@@ -170,7 +170,7 @@ export default function AccountDetailsPage() {
 					setConfirmingForwarding(false);
 				}}
 			/>
-			{message && <p role="status" className="text-sm text-neutral-500">{message}</p>}
+			{message && <p role="status" className="text-sm text-fg-muted">{message}</p>}
 		</div>
 	);
 }

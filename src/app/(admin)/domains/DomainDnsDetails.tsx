@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLanguage } from "@/components/language-provider";
-import { Button } from "@/components/ui/button";
+import { Button, SectionHeading } from "@/design-system";
 import { dnsAuthDescriptions, domainSetupRecords, getDnsAuthItemClass } from "./utils";
 import { ROW_GRID, StatusBadge, StatusRow } from "./status-row";
 import DnsRecordTable from "./DnsRecordTable";
@@ -43,7 +43,9 @@ export default function DomainDnsDetails({
 	const byHand = domain.zoneId === "manual" && (!domain.dnsSkipped || !platform.managesDns);
 	const setupRecords = domainSetupRecords(domain);
 	const manualRecords = domain.zoneId === "manual"
-		? dns.routing.missing.filter((record) => record.type === "MX" ? setupRecords.includes("mx") : !record.content?.startsWith("v=spf1") || setupRecords.includes("spf"))
+		? dns.routing.missing
+			.filter((record) => record.type === "MX" ? setupRecords.includes("mx") : !record.content?.startsWith("v=spf1") || setupRecords.includes("spf"))
+			.flatMap(({ type, name, content, priority }) => type && name !== undefined ? [toDnsTableRecord({ type, name, content, priority })] : [])
 		: [];
 	const viaCloudflare = sendsThroughCloudflare(platform);
 	const subdomain = dns.sendingSubdomain;
@@ -74,13 +76,13 @@ export default function DomainDnsDetails({
 			<li key={record} className={`${ROW_GRID} ${getDnsAuthItemClass(item.status)}`}>
 				<StatusBadge ok={ok} tone={item.status === "missing" ? "red" : "neutral"} />
 				<span className="min-w-0">
-					<span className="block font-medium text-neutral-900">{t("domains.recordLabel", { label: item.label })}</span>
-					<span className="block text-xs text-neutral-500">{t(dnsAuthDescriptions[record])}</span>
+					<span className="block font-medium text-fg">{t("domains.recordLabel", { label: item.label })}</span>
+					<span className="block text-xs text-fg-muted">{t(dnsAuthDescriptions[record])}</span>
 				</span>
 				{ok ? (
-					<span className="min-w-0 break-all text-neutral-500">{item.found.length > 0 ? item.found.join(", ") : item.name}</span>
+					<span className="min-w-0 break-all text-fg-muted">{item.found.length > 0 ? item.found.join(", ") : item.name}</span>
 				) : byHand ? (
-					<span className="min-w-0 break-all text-neutral-500">{item.name}</span>
+					<span className="min-w-0 break-all text-fg-muted">{item.name}</span>
 				) : (
 					<Button
 						variant="outline"
@@ -130,32 +132,27 @@ export default function DomainDnsDetails({
 
 	return (
 		<SetupSnapshotContext.Provider value={dns.setup}>
-		<div className="px-4 pb-4 pt-4 sm:px-5 sm:pb-5">
+		<div className="min-w-0 space-y-4">
 			{audit && (
 				<section>
-					<div className="flex items-center justify-between gap-4">
-						<div className="min-w-0">
-							<h2 className="text-base font-semibold text-neutral-900">{t("domains.setupTitle")}</h2>
-							<p className="mt-0.5 text-sm text-neutral-500">
-								{t("domains.setupDescription")}
-							</p>
-						</div>
-						<Button variant="secondary" className="shrink-0 text-sm" disabled={rechecking} onClick={() => void recheck()}>
+					<div className="flex flex-wrap items-start justify-between gap-3">
+						<SectionHeading title={t("domains.setupTitle")} description={t("domains.setupDescription")} className="[&_h2]:text-base" />
+						<Button variant="outline" size="sm" className="min-h-9" disabled={rechecking} onClick={() => void recheck()}>
 							{rechecking ? t("domains.checking") : t("domains.recheckDns")}
 						</Button>
 					</div>
-					<ul className="mt-3 space-y-2">
+					<ul className="mt-3 divide-y divide-line-subtle overflow-hidden rounded-lg border border-line-subtle">
 						{setupRecords.map(auditRow)}
 					</ul>
 					{byHand && (
-						<p className="mt-3 text-xs text-neutral-500">
+						<p className="mt-3 text-xs text-fg-muted">
 							{t("domains.manualDnsNote")}
 						</p>
 					)}
 					{manualRecords.length > 0 && (
-						<DnsRecordTable className="mt-2" rowClassName="bg-neutral-50" hostname={domain.hostname} records={manualRecords.map(toDnsTableRecord)} />
+						<DnsRecordTable className="mt-2" rowClassName="bg-surface-subtle" hostname={domain.hostname} records={manualRecords} />
 					)}
-					{setupMessage && <p role="alert" className="text-xs text-red-600">{setupMessage}</p>}
+					{setupMessage && <p role="alert" className="text-xs text-danger">{setupMessage}</p>}
 				</section>
 			)}
 			<ReceivingSetupSection

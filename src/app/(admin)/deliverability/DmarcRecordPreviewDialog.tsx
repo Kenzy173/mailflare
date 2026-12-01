@@ -50,13 +50,13 @@ export function DmarcRecordPreviewDialog({ domainId, enable, onClose, onDone }: 
 				<DialogDescription>{t(enable ? "dmarc.preview.on.intro" : "dmarc.preview.off.intro", { address: plan?.address ?? "mailflare-reports" })}</DialogDescription>
 			</DialogHeader>
 			{plan && <div className="space-y-4 text-sm">
-				<div><p className="font-semibold text-neutral-900">{t("dmarc.preview.before")}</p><pre className="mt-1 whitespace-pre-wrap break-all rounded-lg bg-neutral-100 p-3 text-xs">{plan.before ?? t("dmarc.preview.none")}</pre></div>
-				<div><p className="font-semibold text-neutral-900">{t("dmarc.preview.after")}</p><pre className="mt-1 whitespace-pre-wrap break-all rounded-lg bg-neutral-100 p-3 text-xs">{plan.after ?? t("dmarc.preview.none")}</pre></div>
-				{!plan.changed && <p className="text-neutral-600">{t("dmarc.preview.unchanged")}</p>}
-				{plan.changed && plan.manual && <p className="text-neutral-600">{t("dmarc.preview.manual")}</p>}
+				<div><p className="font-semibold text-fg">{t("dmarc.preview.before")}</p><pre className="mt-1 whitespace-pre-wrap break-all rounded-lg bg-surface-muted p-3 text-xs">{plan.before ?? t("dmarc.preview.none")}</pre></div>
+				<div><p className="font-semibold text-fg">{t("dmarc.preview.after")}</p><pre className="mt-1 whitespace-pre-wrap break-all rounded-lg bg-surface-muted p-3 text-xs">{plan.after ?? t("dmarc.preview.none")}</pre></div>
+				{!plan.changed && <p className="text-fg-secondary">{t("dmarc.preview.unchanged")}</p>}
+				{plan.changed && plan.manual && <p className="text-fg-secondary">{t("dmarc.preview.manual")}</p>}
 			</div>}
-			{!plan && !error && <p className="text-sm text-neutral-500" role="status">{t("deliverability.loading")}</p>}
-			{error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+			{!plan && !error && <p className="text-sm text-fg-muted" role="status">{t("deliverability.loading")}</p>}
+			{error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
 			<div className="mt-6 flex justify-end gap-3">
 				<Button type="button" variant="outline" disabled={busy} onClick={onClose}>{t("dmarc.preview.cancel")}</Button>
 				<Button type="button" disabled={!plan || busy} onClick={() => void confirm()}>{busy ? t("dmarc.preview.working") : t(enable ? "dmarc.preview.confirmOn" : "dmarc.preview.confirmOff")}</Button>

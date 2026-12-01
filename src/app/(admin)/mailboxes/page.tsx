@@ -30,11 +30,11 @@ import type { CurrentAccountResponse, Domain, MailboxOwner, MailboxesResponse } 
 import { formatAccountDateTime } from "../accounts/utils";
 import { getMailboxAddress, getMailboxesBase, getMailboxName } from "./utils";
 
-const COLUMNS = "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 md:grid-cols-[auto_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]";
+const COLUMNS = "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 md:grid-cols-[auto_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]";
 const STATUS_STYLES = {
-	active: "bg-green-600/10 text-green-800",
-	disabled: "bg-neutral-100 text-neutral-600",
-	pendingDeletion: "bg-red-100 text-red-700",
+	active: "text-success",
+	disabled: "text-fg-muted",
+	pendingDeletion: "text-danger",
 };
 
 export default function MailboxesPage() {
@@ -169,7 +169,7 @@ export default function MailboxesPage() {
 										value={mailboxType}
 										onChange={(event) => setMailboxType(event.target.value as "personal" | "shared")}
 										containerClassName="flex w-full rounded-none border-0 p-0"
-										className="h-10 rounded-md border border-neutral-200 bg-white px-3 text-sm shadow-sm shadow-neutral-200/50 focus-visible:border-blue-600"
+										className="h-10 rounded-md border border-line bg-white px-3 text-sm shadow-sm shadow-neutral-200/50 focus-visible:border-blue-600"
 									>
 										<option value="personal">{t("mailboxes.personalInbox")}</option>
 										<option value="shared">{t("mailboxes.sharedInbox")}</option>
@@ -188,7 +188,7 @@ export default function MailboxesPage() {
 										if (owner) setDisplayName(owner.name);
 									}}
 									containerClassName="flex w-full rounded-none border-0 p-0"
-										className="h-10 rounded-md border border-neutral-200 bg-white px-3 text-sm shadow-sm shadow-neutral-200/50 focus-visible:border-blue-600"
+										className="h-10 rounded-md border border-line bg-white px-3 text-sm shadow-sm shadow-neutral-200/50 focus-visible:border-blue-600"
 								>
 									{mailboxOwners.map((owner) => (
 										<option key={owner.id} value={owner.id}>
@@ -198,7 +198,7 @@ export default function MailboxesPage() {
 								</Select>
 							</div>
 							) : (
-								<p className="rounded-2xl bg-blue-50 px-4 py-3 text-sm text-blue-800">
+								<p className="rounded-2xl bg-accent-tint px-4 py-3 text-sm text-blue-800">
 									{t("mailboxes.sharedHint")}
 								</p>
 							)}
@@ -213,7 +213,7 @@ export default function MailboxesPage() {
 							</div>
 							<div className="space-y-2">
 								<Label htmlFor="mailbox-username">{t("mailboxes.emailAddress")}</Label>
-								<div className="flex h-10 overflow-hidden rounded-md border border-neutral-200 bg-white shadow-sm shadow-neutral-200/50 focus-within:border-blue-600">
+								<div className="flex h-10 overflow-hidden rounded-md border border-line bg-white shadow-sm shadow-neutral-200/50 focus-within:border-blue-600">
 									<Input
 										id="mailbox-username"
 										value={localPart}
@@ -221,11 +221,11 @@ export default function MailboxesPage() {
 										placeholder={t("mailboxes.localPlaceholder")}
 										className="min-w-0 flex-1 rounded-none border-0 shadow-none focus-visible:border-0"
 									/>
-									<span className="flex items-center text-sm text-neutral-500">@</span>
+									<span className="flex items-center text-sm text-fg-muted">@</span>
 									<Select
 										aria-label={t("accounts.domain")}
 										containerClassName="max-w-[55%] rounded-none border-0 p-0"
-						className="h-full rounded-none border-0 bg-transparent px-3 text-sm text-neutral-700 shadow-none"
+						className="h-full rounded-none border-0 bg-transparent px-3 text-sm text-fg-secondary shadow-none"
 										value={selectedDomainId}
 										onChange={(event) => setDomainId(event.target.value)}
 									>
@@ -239,7 +239,7 @@ export default function MailboxesPage() {
 								</div>
 							</div>
 							{create.isError && (
-								<p role="alert" className="text-sm text-red-600">{(create.error as Error).message}</p>
+								<p role="alert" className="text-sm text-danger">{(create.error as Error).message}</p>
 							)}
 							<Button
 								onClick={() => create.mutate()}
@@ -252,22 +252,17 @@ export default function MailboxesPage() {
 				</Dialog>
 			</header>
 			<section className="space-y-3">
-				{/* <div className="flex items-center justify-between">
-					<span className="text-sm text-neutral-500">
-						{(mailboxes.data?.mailboxes ?? []).length} total
-					</span>
-				</div> */}
 				{mailboxes.isLoading && (
 					<SectionRowSkeleton />
 				)}
 				{!mailboxes.isLoading && (mailboxes.data?.mailboxes ?? []).length === 0 && (
-					<p data-admin-panel className="rounded-2xl bg-white px-5 py-4 text-sm text-neutral-500">
+					<p data-admin-panel className="rounded-2xl bg-white px-5 py-4 text-sm text-fg-muted">
 						{t("mailboxes.none")}
 					</p>
 				)}
-				<List>
-					<div className={`${COLUMNS} bg-white px-5 py-3 text-xs font-medium uppercase text-neutral-500`}>
-						<span className="w-10" />
+				{!mailboxes.isLoading && !!mailboxes.data?.mailboxes?.length && <List>
+					<div data-admin-list-heading className={`${COLUMNS} bg-surface-subtle px-5 py-3 text-xs font-medium text-fg-muted`}>
+						<span className="w-8" />
 						<span>{t("common.name")}</span>
 						<span className="hidden md:block">{t("mailboxes.type")}</span>
 						<span className="hidden md:block">{t("accounts.colStatus")}</span>
@@ -283,9 +278,9 @@ export default function MailboxesPage() {
 							<ListRow key={mailbox.id} asChild className={`${COLUMNS} px-5 py-4`}>
 								<Link
 									href={`${base}/${mailbox.id}`}
-									className="group transition-colors hover:bg-blue-50/40"
+									className="group transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
 								>
-									<span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-sm font-semibold text-blue-700">
+									<span className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-tint text-sm font-semibold text-accent-strong">
 										{getMailboxName(mailboxWithHostname).trim().charAt(0).toUpperCase() || "?"}
 										{mailbox.hasAvatar && (
 											<ProgressiveAvatarImage
@@ -297,32 +292,32 @@ export default function MailboxesPage() {
 									</span>
 									<span className="min-w-0">
 										<span className="flex min-w-0 items-center gap-2">
-											<span className="block truncate text-sm font-semibold text-neutral-900">
+											<span className="block truncate text-sm font-semibold text-fg">
 												{getMailboxName(mailboxWithHostname)}
 											</span>
 										</span>
-										<span className="block truncate no-font-mono text-sm text-neutral-500">
+										<span className="block truncate no-font-mono text-sm text-fg-muted">
 											{getMailboxAddress(mailboxWithHostname)}
 										</span>
 									</span>
 									<span className="hidden md:block">
-										<span className={`rounded-full px-2 py-0.5 text-xs font-medium ${mailbox.type === "shared" ? "bg-blue-50 text-blue-700" : "bg-neutral-100 text-neutral-600"}`}>
+										<span className="text-xs text-fg-secondary">
 											{mailbox.type === "shared" ? t("mailboxes.sharedInbox") : t("mailboxes.personalInbox")}
 										</span>
 									</span>
 									<span className="hidden md:block">
-										<span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[mailbox.status ?? "active"]}`}>
+										<span className={`text-xs font-medium ${STATUS_STYLES[mailbox.status ?? "active"]}`}>
 											{t(`accounts.status.${mailbox.status ?? "active"}`, { date: "" })}
 										</span>
 									</span>
-									<span className="hidden text-sm text-neutral-500 md:block">
+									<span className="hidden text-sm text-fg-muted md:block">
 										{mailbox.type === "shared" ? "—" : mailbox.lastSignInAt ? formatAccountDateTime(mailbox.lastSignInAt) : t("accounts.neverSignedIn")}
 									</span>
 								</Link>
 							</ListRow>
 						);
 					})}
-				</List>
+				</List>}
 			</section>
 		</div>
 	);

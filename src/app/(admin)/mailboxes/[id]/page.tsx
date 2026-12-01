@@ -157,14 +157,14 @@ export default function MailboxSettingsPage() {
   const address = mailbox.data ? getMailboxAddress(mailbox.data) : "";
 
   return (
-    <div className="space-y-6">
+    <div data-admin-form className="space-y-6">
       <header data-ui="page-header" className={cn("flex flex-wrap items-start justify-between gap-3", headerClass)}>
         <div className="min-w-0">
-          <h1 className={settingsModal ? "truncate text-xl font-semibold text-fg" : "truncate text-2xl md:text-3xl font-medium text-neutral-900"}>
+          <h1 className={settingsModal ? "truncate text-xl font-semibold text-fg" : "truncate text-2xl md:text-3xl font-medium text-fg"}>
             {t("mailbox.title")}
           </h1>
           {address ? (
-            <p className="mt-1 truncate no-font-mono text-sm text-neutral-500">
+            <p className="mt-1 truncate no-font-mono text-sm text-fg-muted">
               {address}
             </p>
           ) : (
@@ -182,7 +182,7 @@ export default function MailboxSettingsPage() {
       </header>
 
       {mailbox.isError && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger">
           {mailbox.error instanceof Error
             ? mailbox.error.message
             : t("mailbox.loadFailed")}
@@ -214,28 +214,28 @@ export default function MailboxSettingsPage() {
               disabled={mailbox.isLoading || updateName.isPending}
             />
           </div>
-          <label className="flex items-start gap-3 rounded-xl bg-neutral-50 p-4">
+          <label className="flex items-start gap-3 rounded-xl bg-surface-subtle p-4">
             <Checkbox
               checked={useAllDomains}
               onChange={(event) => setUseAllDomains(event.target.checked)}
               disabled={mailbox.isLoading || updateName.isPending}
             />
             <span>
-              <span className="block text-sm font-medium text-neutral-900">{t("aliases.useAll")}</span>
-              <span className="mt-1 block text-sm text-neutral-500">
+              <span className="block text-sm font-medium text-fg">{t("aliases.useAll")}</span>
+              <span className="mt-1 block text-sm text-fg-muted">
                 {t("mailbox.useAllHint")}
               </span>
             </span>
           </label>
           {updateName.isError && (
-            <p className="text-sm text-red-600">
+            <p className="text-sm text-danger">
               {updateName.error instanceof Error
                 ? updateName.error.message
                 : t("mailbox.updateFailed")}
             </p>
           )}
           {updateName.isSuccess && (
-            <p className="text-sm text-green-700">{t("mailbox.saved")}</p>
+            <p className="text-sm text-success">{t("mailbox.saved")}</p>
           )}
           <Button
             onClick={() => updateName.mutate()}
@@ -261,20 +261,20 @@ export default function MailboxSettingsPage() {
             return (
               <div
                 key={alias.id}
-                className="flex items-center justify-between gap-3 rounded-2xl bg-neutral-50 px-4 py-3"
+                className="flex items-center justify-between gap-3 rounded-lg bg-surface-subtle px-4 py-3"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <AtSign className="h-4 w-4 shrink-0 text-neutral-400" />
                   <p
                     className={`truncate no-font-mono text-sm font-medium ${
-                      alias.enabled ? "text-neutral-900" : "text-neutral-400 line-through"
+                      alias.enabled ? "text-fg" : "text-neutral-400 line-through"
                     }`}
                   >
                     {address}
                   </p>
                   {alias.masked && <Badge variant="secondary">{t("mailbox.masked")}</Badge>}
                   {alias.label && (
-                    <span className="truncate text-sm text-neutral-500">{alias.label}</span>
+                    <span className="truncate text-sm text-fg-muted">{alias.label}</span>
                   )}
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
@@ -305,19 +305,19 @@ export default function MailboxSettingsPage() {
                     disabled={removeAlias.isPending}
                     onClick={() => removeAlias.mutate(alias.id)}
                   >
-                    <Trash2 className="h-4 w-4 text-red-600" />
+                    <Trash2 className="h-4 w-4 text-danger" />
                   </Button>
                 </div>
               </div>
             );
           })}
           {aliases.data && aliases.data.aliases.length === 0 && (
-            <p className="rounded-2xl bg-neutral-50 px-4 py-3 text-sm text-neutral-500">
+            <p className="rounded-lg bg-surface-subtle px-4 py-3 text-sm text-fg-muted">
               {t("mailbox.noAliases")}
             </p>
           )}
           {aliases.isError && (
-            <p className="text-sm text-red-600">
+            <p className="text-sm text-danger">
               {aliases.error instanceof Error
                 ? aliases.error.message
                 : t("mailbox.aliasesLoadFailed")}
@@ -373,22 +373,22 @@ export default function MailboxSettingsPage() {
             </Button>
           </div>
           {addAlias.isError && (
-            <p className="text-sm text-red-600">
+            <p className="text-sm text-danger">
               {addAlias.error instanceof Error ? addAlias.error.message : t("mailbox.aliasAddFailed")}
             </p>
           )}
           {generateAlias.isError && (
-            <p className="text-sm text-red-600">
+            <p className="text-sm text-danger">
               {generateAlias.error instanceof Error ? generateAlias.error.message : t("mailbox.aliasAddFailed")}
             </p>
           )}
           {updateAlias.isError && (
-            <p className="text-sm text-red-600">
+            <p className="text-sm text-danger">
               {updateAlias.error instanceof Error ? updateAlias.error.message : t("mailbox.aliasUpdateFailed")}
             </p>
           )}
           {removeAlias.isError && (
-            <p className="text-sm text-red-600">
+            <p className="text-sm text-danger">
               {removeAlias.error instanceof Error
                 ? removeAlias.error.message
                 : t("mailbox.aliasRemoveFailed")}
@@ -410,13 +410,13 @@ export default function MailboxSettingsPage() {
             {(sharedAccess.data?.members ?? []).map((member) => (
               <div
                 key={member.userId}
-                className="flex items-center justify-between gap-3 rounded-2xl bg-neutral-50 px-4 py-3"
+                className="flex items-center justify-between gap-3 rounded-lg bg-surface-subtle px-4 py-3"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-neutral-900">
+                  <p className="truncate text-sm font-semibold text-fg">
                     {member.userName}
                   </p>
-                  <p className="truncate text-xs text-neutral-500">{member.userEmail}</p>
+                  <p className="truncate text-xs text-fg-muted">{member.userEmail}</p>
                 </div>
                 <Button
                   type="button"
@@ -426,17 +426,17 @@ export default function MailboxSettingsPage() {
                   disabled={removeMember.isPending}
                   onClick={() => removeMember.mutate(member.userId)}
                 >
-                  <Trash2 className="h-4 w-4 text-red-600" />
+                  <Trash2 className="h-4 w-4 text-danger" />
                 </Button>
               </div>
             ))}
             {sharedAccess.data && sharedAccess.data.members.length === 0 && (
-              <p className="rounded-2xl bg-neutral-50 px-4 py-3 text-sm text-neutral-500">
+              <p className="rounded-lg bg-surface-subtle px-4 py-3 text-sm text-fg-muted">
                 {t("mailbox.noMembers")}
               </p>
             )}
             {sharedAccess.isError && (
-              <p className="text-sm text-red-600">
+              <p className="text-sm text-danger">
                 {sharedAccess.error instanceof Error
                   ? sharedAccess.error.message
                   : t("mailbox.sharedLoadFailed")}
@@ -470,7 +470,7 @@ export default function MailboxSettingsPage() {
               </Button>
             </div>
             {addMember.isError && (
-              <p className="text-sm text-red-600">
+              <p className="text-sm text-danger">
                 {addMember.error instanceof Error ? addMember.error.message : t("mailbox.accountAddFailed")}
               </p>
             )}
@@ -479,7 +479,7 @@ export default function MailboxSettingsPage() {
       )}
       <Card className="rounded-3xl border-0 bg-white p-6">
         <CardHeader className="py-0">
-          <CardTitle className="text-red-700">{t("mailbox.dangerZone")}</CardTitle>
+          <CardTitle className="text-danger">{t("mailbox.dangerZone")}</CardTitle>
           <CardDescription>
             {t("mailbox.dangerDescription", { address: address || t("mailbox.thisAddress") })}
           </CardDescription>
@@ -487,7 +487,7 @@ export default function MailboxSettingsPage() {
         <CardContent className="pt-5">
           {mailbox.data?.isProtected && <p className="mb-4 text-sm text-fg-muted">{t("mailbox.primaryProtected")}</p>}
           {removeMailbox.isError && (
-            <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger">
               {removeMailbox.error instanceof Error
                 ? removeMailbox.error.message
                 : t("mailbox.deleteFailed")}
@@ -519,34 +519,34 @@ export default function MailboxSettingsPage() {
         </CardHeader>
         <CardContent className="grid gap-4 pt-5">
           <div className="space-y-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <p className="text-xs font-medium uppercase text-fg-muted">
               Email
             </p>
-            <p className="truncate no-font-mono text-sm text-neutral-900">
+            <p className="truncate no-font-mono text-sm text-fg">
               {address || "-"}
             </p>
           </div>
           <div className="space-y-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <p className="text-xs font-medium uppercase text-fg-muted">
               Username
             </p>
-            <p className="truncate no-font-mono text-sm text-neutral-900">
+            <p className="truncate no-font-mono text-sm text-fg">
               {mailbox.data?.localPart ?? "-"}
             </p>
           </div>
           <div className="space-y-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <p className="text-xs font-medium uppercase text-fg-muted">
               Domain
             </p>
-            <p className="truncate no-font-mono text-sm text-neutral-900">
+            <p className="truncate no-font-mono text-sm text-fg">
               {mailbox.data?.hostname ?? "-"}
             </p>
           </div>
           <div className="space-y-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <p className="text-xs font-medium uppercase text-fg-muted">
               Routing
             </p>
-            <p className="flex items-center gap-2 text-sm text-neutral-900">
+            <p className="flex items-center gap-2 text-sm text-fg">
               <Mail className="h-4 w-4 text-neutral-400" />
               Cloudflare Email Routing
             </p>

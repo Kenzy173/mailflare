@@ -1,15 +1,11 @@
 "use client";
 
-import { PageHeader } from "@/design-system";
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label, PageHeader } from "@/design-system";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ExternalLink, ImagePlus, LockKeyhole, Palette } from "@/components/icons";
+import { LockKeyhole, Upload } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { useBranding } from "@/components/branding-provider";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { BRANDING_ICON_ACCEPT, saveBranding } from "./utils";
 
 export default function BrandingPage() {
@@ -37,9 +33,9 @@ export default function BrandingPage() {
 
 	if (!branding.canCustomizeBranding) {
 		return (
-			<div className="space-y-6">
+			<div data-admin-form className="space-y-6">
 				<PageHeader title={t("branding.title")} description={t("branding.proOnly")} />
-				<Card className="rounded-3xl border-0 bg-white p-6">
+				<Card className="p-6">
 					<CardHeader className="py-0">
 						<CardTitle className="flex items-center gap-2"><LockKeyhole className="h-5 w-5" />{t("branding.licenseRequired")}</CardTitle>
 						<CardDescription>{t("branding.originalNote")}</CardDescription>
@@ -85,14 +81,14 @@ export default function BrandingPage() {
 	}
 
 	return (
-		<div className="space-y-6">
+		<div data-admin-form className="space-y-6">
 			<PageHeader title={t("branding.title")} description={t("branding.description")} />
-			<Card className="rounded-3xl border-0 bg-white p-6">
+			<Card className="p-6">
 				<CardHeader className="py-0">
-					<CardTitle className="flex items-center gap-2"><Palette className="h-5 w-5" />{t("branding.identity")}</CardTitle>
+					<CardTitle>{t("branding.identity")}</CardTitle>
 					<CardDescription>{t("branding.faviconNote")}</CardDescription>
 				</CardHeader>
-				<CardContent className="pt-6">
+				<CardContent className="pt-4">
 					<form onSubmit={submit} className="space-y-6">
 						<div className="space-y-2">
 							<Label htmlFor="appName">{t("branding.appName")}</Label>
@@ -101,12 +97,17 @@ export default function BrandingPage() {
 						<div className="space-y-2">
 							<Label>{t("branding.appIcon")}</Label>
 							<Input ref={inputRef} type="file" accept={BRANDING_ICON_ACCEPT} className="hidden" onChange={(event) => pickIcon(event.target.files?.[0] ?? null)} />
-							<button type="button" onClick={() => inputRef.current?.click()} className="flex items-center gap-4 rounded-2xl border border-dashed border-neutral-300 p-4 text-left hover:bg-neutral-50">
-								<img src={preview ?? branding.iconUrl} alt={t("branding.iconPreview")} className="h-16 w-16 rounded-2xl object-cover" />
-								<span className="text-sm text-neutral-600"><ImagePlus className="mb-1 h-5 w-5" />{t("branding.chooseImage")}<br /><span className="text-xs text-neutral-500">{t("branding.maxSize")}</span></span>
-							</button>
+							<div className="flex flex-wrap items-center gap-3 rounded-lg border border-line-subtle p-3">
+								<img src={preview ?? branding.iconUrl} alt={t("branding.iconPreview")} className="size-12 shrink-0 rounded-md object-cover" />
+								<div className="min-w-0 space-y-1">
+									<Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
+										<Upload size={14} aria-hidden="true" />{t("branding.chooseImage")}
+									</Button>
+									<p className="text-xs text-fg-muted">{t("branding.maxSize")}</p>
+								</div>
+							</div>
 						</div>
-						{status && <p role="status" className="text-sm text-neutral-600">{status}</p>}
+						{status && <p role="status" className="text-sm text-fg-secondary">{status}</p>}
 						<Button type="submit" disabled={saving || !appName.trim()}>{saving ? t("common.saving") : t("branding.save")}</Button>
 					</form>
 				</CardContent>

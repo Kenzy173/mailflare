@@ -55,7 +55,7 @@ export function SuppressionList({ domainId }: { domainId: string }) {
 	const first = total === 0 ? 0 : offset + 1;
 	const last = Math.min(offset + PAGE_SIZE, total);
 	return <section className="space-y-3">
-		<h2 className="text-sm font-semibold text-neutral-900">{t("deliverability.list.title")}</h2>
+		<h2 className="text-sm font-semibold text-fg">{t("deliverability.list.title")}</h2>
 		<div className="flex flex-col gap-3 sm:flex-row">
 			<Input type="search" aria-label={t("deliverability.search")} placeholder={t("deliverability.search")} value={query} onChange={(event) => { setQuery(event.target.value); setOffset(0); }} className="bg-white sm:max-w-xs" />
 			<Select aria-label={t("deliverability.col.reason")} value={reason} containerClassName="w-full sm:w-56" className="h-10 text-sm" onChange={(event) => { setReason(event.target.value); setOffset(0); }}>
@@ -65,10 +65,10 @@ export function SuppressionList({ domainId }: { domainId: string }) {
 				<option value="manual">{t("deliverability.reason.manual")}</option>
 			</Select>
 		</div>
-		{error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+		{error && <p role="alert" className="text-sm text-danger">{error}</p>}
 		<div role="region" tabIndex={0} aria-label={t("deliverability.list.title")} data-admin-panel className="relative overflow-x-auto rounded-2xl bg-white" aria-busy={!page && !error}>
 			<table className="w-full min-w-[720px] text-left text-sm">
-				<thead className="border-b border-neutral-100 bg-neutral-50 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+				<thead className="border-b border-line-subtle bg-surface-subtle text-xs font-medium text-fg-muted">
 					<tr>
 						<th scope="col" className="px-4 py-3">{t("deliverability.col.address")}</th>
 						<th scope="col" className="px-4 py-3">{t("deliverability.col.reason")}</th>
@@ -84,15 +84,15 @@ export function SuppressionList({ domainId }: { domainId: string }) {
 						<td className="px-4 py-3">{t(`deliverability.reason.${row.reason}`)}{!row.confirmed && <span title={t("deliverability.unconfirmedHint")} className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">{t("deliverability.unconfirmed")}</span>}</td>
 						<td className="px-4 py-3">{t(`deliverability.source.${row.source}`)}</td>
 						<td className="px-4 py-3 text-right tabular-nums">{row.eventCount}</td>
-						<td className="whitespace-nowrap px-4 py-3 text-neutral-600">{formatEventDate(row.lastEventAt)}</td>
+						<td className="whitespace-nowrap px-4 py-3 text-fg-secondary">{formatEventDate(row.lastEventAt)}</td>
 						<td className="space-x-2 whitespace-nowrap px-4 py-3 text-right">{!row.confirmed && <Button type="button" variant="outline" size="sm" aria-label={`${t("deliverability.confirm")} ${row.email}`} onClick={() => void confirm(row.id)}>{t("deliverability.confirm")}</Button>}<Button type="button" variant="outline" size="sm" aria-label={`${t("deliverability.remove")} ${row.email}`} onClick={() => void remove(row.id, row.email)}>{t("deliverability.remove")}</Button></td>
 					</tr>)}
-					{page && page.items.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-neutral-500">{t("deliverability.empty")}</td></tr>}
-					{!page && !error && <tr><td colSpan={6} className="px-4 py-8 text-center text-neutral-500">{t("deliverability.loading")}</td></tr>}
+					{page && page.items.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-fg-muted">{t("deliverability.empty")}</td></tr>}
+					{!page && !error && <tr><td colSpan={6} className="px-4 py-8 text-center text-fg-muted">{t("deliverability.loading")}</td></tr>}
 				</tbody>
 			</table>
 		</div>
-		{page && total > PAGE_SIZE && <div className="flex items-center justify-end gap-3 text-sm text-neutral-600">
+		{page && total > PAGE_SIZE && <div className="flex items-center justify-end gap-3 text-sm text-fg-secondary">
 			<span>{t("deliverability.showing", { from: first, to: last, total })}</span>
 			<Button type="button" variant="outline" size="sm" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}>{t("deliverability.previous")}</Button>
 			<Button type="button" variant="outline" size="sm" disabled={offset + PAGE_SIZE >= total} onClick={() => setOffset(offset + PAGE_SIZE)}>{t("deliverability.next")}</Button>

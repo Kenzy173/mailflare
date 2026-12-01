@@ -143,12 +143,12 @@ export default function BackupsPage() {
                 </Button>
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
-                <DropdownMenu.Content align="end" sideOffset={6} className="z-50 min-w-48 rounded-lg border border-neutral-200 bg-white p-1 text-sm shadow-lg">
-                  <DropdownMenu.Item disabled={restore.isPending} onSelect={() => restoreInput.current?.click()} className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-neutral-900 outline-none hover:bg-neutral-100 focus:bg-neutral-100 data-[disabled]:pointer-events-none data-[disabled]:opacity-50">
+                <DropdownMenu.Content align="end" sideOffset={6} className="z-50 min-w-48 rounded-lg border border-line bg-white p-1 text-sm shadow-lg">
+                  <DropdownMenu.Item disabled={restore.isPending} onSelect={() => restoreInput.current?.click()} className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-fg outline-none hover:bg-surface-muted focus:bg-surface-muted data-[disabled]:pointer-events-none data-[disabled]:opacity-50">
                     <Upload className="h-4 w-4" />
                     {restore.isPending ? t("backups.restoring") : t("backups.restore")}
                   </DropdownMenu.Item>
-                  <DropdownMenu.Item disabled={!settings || autoSaveSettings.isPending} onSelect={() => setSettingsOpen(true)} className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-neutral-900 outline-none hover:bg-neutral-100 focus:bg-neutral-100 data-[disabled]:pointer-events-none data-[disabled]:opacity-50">
+                  <DropdownMenu.Item disabled={!settings || autoSaveSettings.isPending} onSelect={() => setSettingsOpen(true)} className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-fg outline-none hover:bg-surface-muted focus:bg-surface-muted data-[disabled]:pointer-events-none data-[disabled]:opacity-50">
                     <Settings className="h-4 w-4" />
                     {t("backups.settings")}
                   </DropdownMenu.Item>
@@ -171,33 +171,33 @@ export default function BackupsPage() {
                 const enabled = !settings.excludedTableGroups.includes(group.id);
                 const lastEnabled = enabled && settings.excludedTableGroups.length === BACKUP_TABLE_GROUPS.length - 1;
                 return <div key={group.id} className="flex items-start justify-between gap-4 py-4 first:pt-0 last:pb-0">
-                  <div className="min-w-0"><p className="text-sm font-medium text-neutral-900">{group.label}</p><p className="mt-1 break-words text-xs text-neutral-500">{t("backups.tables", { list: group.tables.join(", ") })}</p></div>
+                  <div className="min-w-0"><p className="text-sm font-medium text-fg">{group.label}</p><p className="mt-1 break-words text-xs text-fg-muted">{t("backups.tables", { list: group.tables.join(", ") })}</p></div>
                   <Switch checked={enabled} disabled={lastEnabled} onCheckedChange={(checked) => setSettings({ ...settings, excludedTableGroups: checked ? settings.excludedTableGroups.filter((id) => id !== group.id) : [...settings.excludedTableGroups, group.id] })} aria-label={t("backups.backUpGroup", { group: group.label })} />
                 </div>;
               })}
             </div>
-            {saveSettings.error && <p role="alert" className="text-sm text-red-700">{saveSettings.error instanceof Error ? saveSettings.error.message : t("backups.saveSettingsFailed")}</p>}
+            {saveSettings.error && <p role="alert" className="text-sm text-danger">{saveSettings.error instanceof Error ? saveSettings.error.message : t("backups.saveSettingsFailed")}</p>}
             <Button onClick={() => saveSettings.mutate(settings)} disabled={saveSettings.isPending}><Save className="h-4 w-4" />{saveSettings.isPending ? t("common.saving") : t("backups.saveSettings")}</Button>
           </div>}
         </DialogContent>
       </Dialog>
 
       {error && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger">
           {error instanceof Error ? error.message : t("backups.operationFailed")}
         </p>
       )}
 
       {configuration && !configuration.configured && (
-        <Card className="rounded-3xl border border-amber-200 bg-amber-50 p-6">
+        <Card className="border border-warning-line bg-warning-tint p-6">
           <CardHeader className="py-0">
             <div className="flex items-start gap-3">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
               <div>
-                <CardTitle className="text-amber-950">
+                <CardTitle className="text-warning">
                   {t("backups.setupTitle")}
                 </CardTitle>
-                <CardDescription className="mt-1 text-amber-800">
+                <CardDescription className="mt-1 text-warning">
                   {t("backups.setupDescription")}
                 </CardDescription>
               </div>
@@ -232,7 +232,7 @@ export default function BackupsPage() {
         </Card>
       )}
 
-      <Card className="rounded-3xl border-0 bg-white p-6">
+      <Card className="p-6">
         <CardHeader className="py-0">
           <CardTitle>{t("backups.automatic")}</CardTitle>
           <CardDescription>
@@ -242,7 +242,7 @@ export default function BackupsPage() {
         <CardContent className="space-y-5 pt-5">
           {settings && (
             <>
-              <div className="flex items-center justify-between gap-4 border-t border-neutral-100 pt-5">
+              <div className="flex items-center justify-between gap-4 border-t border-line-subtle pt-5">
                 <Label htmlFor="automatic-backup-switch">{t("backups.enableAutomatic")}</Label>
                 <Switch
                   id="automatic-backup-switch"
@@ -335,7 +335,7 @@ export default function BackupsPage() {
                     )}
                   </div>
 
-                  <div className="grid gap-4 border-t border-neutral-100 pt-5">
+                  <div className="grid gap-4 border-t border-line-subtle pt-5">
                     <div className="flex items-center justify-between gap-4">
                       <Label htmlFor="retention-switch">{t("backups.deleteOld")}</Label>
                       <Switch
@@ -375,7 +375,7 @@ export default function BackupsPage() {
                             else setSettings({ ...settings, retentionDays: lastSavedSettings()?.retentionDays ?? 30 });
                           }}
                         />
-                        <span className="text-sm text-neutral-500 absolute z-10 right-6">{t("backups.days")}</span>
+                        <span className="text-sm text-fg-muted absolute z-10 right-6">{t("backups.days")}</span>
                       </div>
                     </div>
                   </div>
@@ -386,10 +386,10 @@ export default function BackupsPage() {
         </CardContent>
       </Card>
 
-      <section data-admin-panel className="overflow-hidden rounded-3xl bg-white">
-        <div className="flex items-center gap-3 border-b border-neutral-100 px-4 py-4">
-          <DatabaseBackup className="h-5 w-5 text-neutral-500" />
-          <h2 className="font-semibold text-neutral-900">{t("backups.history")}</h2>
+      <section data-admin-panel className="overflow-hidden">
+        <div className="flex items-center gap-3 border-b border-line-subtle px-4 py-4">
+          <DatabaseBackup className="h-5 w-5 text-fg-muted" />
+          <h2 className="text-sm font-semibold text-fg">{t("backups.history")}</h2>
         </div>
         <div className="hidden grid-cols-[minmax(0,1fr)_6rem_5rem_8rem_6rem] gap-3 border-b border-line-subtle bg-surface-subtle px-4 py-2 text-xs font-semibold uppercase tracking-wide text-fg-muted xl:grid">
           <span>{t("backups.col.file")}</span>
@@ -400,7 +400,7 @@ export default function BackupsPage() {
         </div>
         {backups.isLoading && <SkeletonRows count={5} />}
         {!backups.isLoading && (backups.data?.backups ?? []).length === 0 && (
-          <p className="px-4 py-6 text-sm text-neutral-500">{t("backups.none")}</p>
+          <p className="px-4 py-6 text-sm text-fg-muted">{t("backups.none")}</p>
         )}
         {(backups.data?.backups ?? []).map((backup: BackupItem) => (
           <div
@@ -452,7 +452,7 @@ export default function BackupsPage() {
                 }
                 onClick={() => deleteBackup.mutate(backup.id)}
               >
-                <Trash2 className="h-4 w-4 text-red-600" />
+                <Trash2 className="h-4 w-4 text-danger" />
               </Button>
             </div>
           </div>

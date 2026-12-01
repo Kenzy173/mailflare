@@ -535,7 +535,7 @@ body:has([data-mailbox-selector], [data-about-page]) > .public-about-footer {
 	@apply min-w-0 rounded-xl border border-line;
 }
 
-.admin-workspace :is([data-ui="card"]:not(.bg-amber-50), [data-ui="list"]:has(> *), [data-admin-panel]) {
+.admin-workspace :is([data-ui="card"]:not(.bg-amber-50, .bg-warning-tint), [data-ui="list"]:has(> *), [data-admin-panel]) {
 	@apply bg-surface;
 }
 
@@ -557,6 +557,54 @@ body:has([data-mailbox-selector], [data-about-page]) > .public-about-footer {
 
 .admin-workspace :is([data-ui="card"], [data-admin-panel]).p-6 {
 	@apply max-md:p-4;
+}
+
+/* The Admin menu opens on the navigation edge. Keep repeated menu opens immediate. */
+.admin-menu-drawer[data-state] {
+	animation: none;
+}
+
+.admin-workspace[data-admin-settings] [data-admin-form] {
+	@apply max-w-3xl;
+}
+
+.admin-workspace[data-admin-settings] :is([data-ui="card"], [data-admin-panel]).p-6 {
+	@apply p-4 sm:p-5;
+}
+
+.admin-workspace[data-admin-settings] [data-ui="card-title"] {
+	@apply text-base leading-snug;
+}
+
+.admin-workspace[data-admin-settings] :is([data-ui="list"], [data-admin-panel]) [data-admin-list-heading] {
+	@apply bg-surface-subtle text-xs font-medium normal-case text-fg-muted;
+}
+
+.admin-workspace[data-admin-settings] :is(thead, [data-admin-list-heading]) {
+	@apply tracking-normal;
+}
+
+.admin-workspace[data-admin-settings] :is(section, div)[role="region"]:focus-visible {
+	@apply outline-2 -outline-offset-2 outline-focus;
+}
+
+.admin-workspace[data-admin-settings] [data-admin-routing] [data-ui="card"] {
+	@apply rounded-none border-0 bg-transparent px-4 sm:px-5;
+}
+
+.admin-workspace[data-admin-settings] [data-routing-rule-heading] {
+	@apply py-2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.admin-workspace[data-admin-settings] [data-ui="page-header"] :is(button, a) {
+		transition-property: background-color, border-color, color, scale;
+		transition-duration: 150ms;
+	}
+
+	.admin-workspace[data-admin-settings] [data-ui="page-header"] :is(button, a):active {
+		scale: 0.98;
+	}
 }
 
 /* In the personal settings modal, the white surface already has padding. */

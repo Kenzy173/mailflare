@@ -19,7 +19,7 @@ export function MtaStsDialog({ kind, days, busy, error, onConfirm, onClose }: Pr
 				<DialogDescription>{kind === "enforce" ? t("mtasts.dialog.enforce.body") : t("mtasts.dialog.off.body", { days })}</DialogDescription>
 			</DialogHeader>
 			{kind === "enforce" && <label className="flex items-start gap-2 text-sm text-neutral-800"><Checkbox className="mt-0.5" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} />{t("mtasts.dialog.enforce.ack")}</label>}
-			{error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+			{error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
 			<div className="mt-6 flex justify-end gap-3">
 				<Button type="button" variant="outline" disabled={busy} onClick={onClose}>{t("dmarc.preview.cancel")}</Button>
 				<Button type="button" disabled={busy || (kind === "enforce" && !acknowledged)} onClick={() => onConfirm(acknowledged)}>{busy ? t("dmarc.preview.working") : t("mtasts.dialog.confirm")}</Button>

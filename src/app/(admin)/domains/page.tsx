@@ -420,10 +420,10 @@ export default function DomainsPage() {
                 placeholder="example.com"
               />
             </div>
-            <div className="flex items-center justify-between gap-4 rounded-xl bg-neutral-50 px-4 py-3">
+            <div className="flex items-center justify-between gap-4 rounded-xl bg-surface-subtle px-4 py-3">
               <div>
                 <Label htmlFor="skip-dns">{t("setup.skipDns")}</Label>
-                <p className="mt-1 text-xs leading-5 text-neutral-500">
+                <p className="mt-1 text-xs leading-5 text-fg-muted">
                   {skipDns ? t("setup.skipDnsOn") : t("setup.skipDnsHint")}
                 </p>
               </div>
@@ -438,10 +438,10 @@ export default function DomainsPage() {
             </div>
             {!skipDns && (
               <>
-            <div className="flex items-center justify-between gap-4 rounded-xl bg-neutral-50 px-4 py-3">
+            <div className="flex items-center justify-between gap-4 rounded-xl bg-surface-subtle px-4 py-3">
               <div>
                 <Label htmlFor="receiving-provider">{t("domains.receiveWith")}</Label>
-                <p className="mt-1 text-xs leading-5 text-neutral-500">
+                <p className="mt-1 text-xs leading-5 text-fg-muted">
                   {receivingChoice === "cloudflare"
                     ? t(defaultReceivingHint(platform))
                     : receivingChoice === "none"
@@ -464,10 +464,10 @@ export default function DomainsPage() {
                 <option value="none">{t("domains.notSelected")}</option>
               </Select>
             </div>
-            <div className="flex items-center justify-between gap-4 rounded-xl bg-neutral-50 px-4 py-3">
+            <div className="flex items-center justify-between gap-4 rounded-xl bg-surface-subtle px-4 py-3">
               <div>
                 <Label htmlFor="sending-provider">{t("domains.sendWith")}</Label>
-                <p className="mt-1 text-xs leading-5 text-neutral-500">
+                <p className="mt-1 text-xs leading-5 text-fg-muted">
                   {domainChecking
                     ? t("setup.checkingCloudflare")
                     : sendingChoice === "cloudflare"
@@ -477,7 +477,7 @@ export default function DomainsPage() {
                         : t("domains.providerHintLater")}
                 </p>
               </div>
-              {domainChecking && <LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-neutral-500" />}
+              {domainChecking && <LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-fg-muted" />}
               <Select
                 id="sending-provider"
                 value={sendingChoice}
@@ -496,18 +496,18 @@ export default function DomainsPage() {
               </>
             )}
             {managesDns && domainCheck && !skipDns && (
-              <div className="flex items-center gap-3 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-700">
+              <div className="flex items-center gap-3 rounded-xl bg-green-50 px-4 py-3 text-sm text-success">
                 <CheckCircle2 className="h-4 w-4" />
                 {t("setup.domainFound", { zone: domainCheck.zone.name })}
               </div>
             )}
             {domainCheckError && (
-              <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+              <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-danger">
                 {domainCheckError}
               </p>
             )}
             {create.isError && (
-              <div className="space-y-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="space-y-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-danger">
                 <p>{(create.error as Error).message}</p>
                 {managesDns && !isMxConflictError(create.error) && (
                   <div className="space-y-2">
@@ -536,14 +536,11 @@ export default function DomainsPage() {
         </DialogContent>
       </Dialog>
       <section className="space-y-3">
-        {/* <div className="flex items-center justify-between">
-					<span className="text-sm text-neutral-500">{(data?.domains ?? []).length} total</span>
-				</div> */}
         {isLoading && (
           <SectionRowSkeleton />
         )}
         {!isLoading && (data?.domains ?? []).length === 0 && (
-          <p data-admin-panel className="rounded-2xl bg-white px-5 py-4 text-sm text-neutral-500">
+          <p data-admin-panel className="rounded-2xl bg-white px-5 py-4 text-sm text-fg-muted">
             {t("domains.none")}
           </p>
         )}

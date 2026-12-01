@@ -83,24 +83,24 @@ export function MtaStsTab({ domainId }: { domainId: string }) {
 	const ageOptions = [...new Set<number>([...MAX_AGE_OPTIONS, chosenAge])].sort((a, b) => a - b);
 	const dns = data?.dns;
 	return <div className="space-y-6">
-		<p className="text-sm text-neutral-500">{t("mtasts.description")}</p>
-		{error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-		{!data && !error && <p role="status" className="text-sm text-neutral-500">{t("deliverability.loading")}</p>}
-		{data && <section data-admin-panel className="space-y-4 rounded-2xl bg-white p-5">
-			<p className="text-sm font-semibold text-neutral-900">{status === "retiring" && data.retireAfter ? t("mtasts.status.retiring", { date: formatEventDate(data.retireAfter) }) : t(`mtasts.status.${status === "retiring" ? "off" : (status ?? "off")}`)}</p>
+		<p className="text-sm text-fg-muted">{t("mtasts.description")}</p>
+		{error && <p role="alert" className="text-sm text-danger">{error}</p>}
+		{!data && !error && <p role="status" className="text-sm text-fg-muted">{t("deliverability.loading")}</p>}
+		{data && <section data-admin-panel className="space-y-4 p-4 sm:p-5">
+			<p className="text-sm font-semibold text-fg">{status === "retiring" && data.retireAfter ? t("mtasts.status.retiring", { date: formatEventDate(data.retireAfter) }) : t(`mtasts.status.${status === "retiring" ? "off" : (status ?? "off")}`)}</p>
 			<dl className="grid gap-3 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-6">
-				<dt className="text-neutral-500">{t("mtasts.host")}</dt><dd className="break-all font-mono text-xs">{data.host}</dd>
-				{data.policyId && <><dt className="text-neutral-500">{t("mtasts.policyId")}</dt><dd className="font-mono text-xs">{data.policyId}</dd></>}
-				{data.mx.length > 0 && <><dt className="text-neutral-500">{t("mtasts.mx")}</dt><dd className="break-all font-mono text-xs">{data.mx.join(", ")}</dd></>}
-				{data.policyId && <><dt className="text-neutral-500">{t("mtasts.dns.label")}</dt><dd>{dns && "error" in dns ? t("mtasts.dns.unknown") : dns?.matches ? t("mtasts.dns.matches") : t("mtasts.dns.stale")}</dd></>}
-				{data.policyId && <><dt className="text-neutral-500">{t("mtasts.verify.label")}</dt><dd>{data.verifiedAt ? t("mtasts.verified", { date: formatEventDate(data.verifiedAt) }) : t("mtasts.notVerified")}</dd></>}
+				<dt className="text-fg-muted">{t("mtasts.host")}</dt><dd className="break-all font-mono text-xs">{data.host}</dd>
+				{data.policyId && <><dt className="text-fg-muted">{t("mtasts.policyId")}</dt><dd className="font-mono text-xs">{data.policyId}</dd></>}
+				{data.mx.length > 0 && <><dt className="text-fg-muted">{t("mtasts.mx")}</dt><dd className="break-all font-mono text-xs">{data.mx.join(", ")}</dd></>}
+				{data.policyId && <><dt className="text-fg-muted">{t("mtasts.dns.label")}</dt><dd>{dns && "error" in dns ? t("mtasts.dns.unknown") : dns?.matches ? t("mtasts.dns.matches") : t("mtasts.dns.stale")}</dd></>}
+				{data.policyId && <><dt className="text-fg-muted">{t("mtasts.verify.label")}</dt><dd>{data.verifiedAt ? t("mtasts.verified", { date: formatEventDate(data.verifiedAt) }) : t("mtasts.notVerified")}</dd></>}
 			</dl>
 			{data.unverifiedMx.length > 0 && status !== "off" && <p role="status" className="text-sm text-amber-900">{t("mtasts.unverifiedMx", { hosts: data.unverifiedMx.join(", ") })}</p>}
-			{mxDiffers(data) && data.mxDrift && "differs" in data.mxDrift && <p role="alert" className="text-sm text-red-700">{t("mtasts.mxDrift", { live: data.mxDrift.liveMx.join(", ") || "-", policy: data.mx.join(", ") })}</p>}
-			{status === "retiring" && data.manualZone && data.retireAfter && <p role="status" className="break-all rounded-lg bg-neutral-100 p-3 text-xs">{t("mtasts.retiring.manual", { date: formatEventDate(data.retireAfter), name: `_${data.host}` })}</p>}
-			{txt && <p role="status" className="break-all rounded-lg bg-neutral-100 p-3 text-xs">{t("mtasts.manual", { name: txt.name, value: txt.content })}</p>}
+			{mxDiffers(data) && data.mxDrift && "differs" in data.mxDrift && <p role="alert" className="text-sm text-danger">{t("mtasts.mxDrift", { live: data.mxDrift.liveMx.join(", ") || "-", policy: data.mx.join(", ") })}</p>}
+			{status === "retiring" && data.manualZone && data.retireAfter && <p role="status" className="break-all rounded-lg bg-surface-muted p-3 text-xs">{t("mtasts.retiring.manual", { date: formatEventDate(data.retireAfter), name: `_${data.host}` })}</p>}
+			{txt && <p role="status" className="break-all rounded-lg bg-surface-muted p-3 text-xs">{t("mtasts.manual", { name: txt.name, value: txt.content })}</p>}
 			{(status === "off" || status === "retiring" || status === "testing") && <div className="space-y-2">
-				<label htmlFor="mtasts-max-age" className="block text-sm font-semibold text-neutral-900">{t("mtasts.maxAge")}</label>
+				<label htmlFor="mtasts-max-age" className="block text-sm font-semibold text-fg">{t("mtasts.maxAge")}</label>
 				<Select id="mtasts-max-age" value={String(chosenAge)} containerClassName="w-full sm:w-48" className="h-10 text-sm" onChange={(event) => setMaxAge(Number(event.target.value))}>
 					{ageOptions.map((option) => <option key={option} value={option}>{(MAX_AGE_OPTIONS as readonly number[]).includes(option) ? t(`mtasts.maxAge.${option}` as "mtasts.maxAge.86400") : `${option} s`}</option>)}
 				</Select>
@@ -115,11 +115,11 @@ export function MtaStsTab({ domainId }: { domainId: string }) {
 				{(status === "testing" || status === "enforce") && <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => { setDialogError(null); setDialog("off"); }}>{t("mtasts.turnOff")}</Button>}
 				{status !== "off" && <Button type="button" variant="outline" size="sm" disabled={busy || check === "checking"} onClick={() => void verify()}>{t("mtasts.verify")}</Button>}
 			</div>
-			{check !== "idle" && check !== "checking" && <p role="status" className={`text-sm ${check === "ok" ? "text-green-800" : "text-red-700"}`}>{t(`mtasts.verify.${check}`)}</p>}
+			{check !== "idle" && check !== "checking" && <p role="status" className={`text-sm ${check === "ok" ? "text-green-800" : "text-danger"}`}>{t(`mtasts.verify.${check}`)}</p>}
 		</section>}
-		{data && <section aria-labelledby="mtasts-host-help" data-admin-panel className="space-y-2 rounded-2xl bg-white p-5">
-			<h3 id="mtasts-host-help" className="text-sm font-semibold text-neutral-900">{t("mtasts.hostHelp.title")}</h3>
-			<p className="text-sm text-neutral-700">{t("mtasts.hostHelp.body", { url: data.policyUrl, host: data.host })}</p>
+		{data && <section aria-labelledby="mtasts-host-help" data-admin-panel className="space-y-2 p-4 sm:p-5">
+			<h3 id="mtasts-host-help" className="text-sm font-semibold text-fg">{t("mtasts.hostHelp.title")}</h3>
+			<p className="text-sm text-fg-secondary">{t("mtasts.hostHelp.body", { url: data.policyUrl, host: data.host })}</p>
 		</section>}
 		{dialog && data && <MtaStsDialog kind={dialog} days={retiringDays(data.maxAge)} busy={busy} error={dialogError} onClose={() => setDialog(null)} onConfirm={(acknowledged) => void change(dialog === "enforce" ? { mode: "enforce", maxAge: data.maxAge, acknowledgeRisk: acknowledged } : { mode: "none" })} />}
 	</div>;

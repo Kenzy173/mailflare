@@ -51,7 +51,7 @@ export default function AccountPasswordPage() {
 	}
 
 	return (
-		<div className="space-y-6">
+		<div data-admin-form className="space-y-6">
 			<PageHeader title={t("account.password.title")} description={t("account.password.resetFor", { name: account?.name ?? t("account.password.thisAccount") })} />
 			<form
 				data-admin-panel
@@ -59,12 +59,12 @@ export default function AccountPasswordPage() {
 					event.preventDefault();
 					if (account && password.trim().length >= 8) setPendingReset(true);
 				}}
-				className="space-y-5 rounded-3xl bg-white p-6"
+				className="space-y-5 p-6"
 			>
 				{account && !account.editable ? (
-					<p className="text-sm text-neutral-500">{t("account.password.onlyPrimary")}</p>
+					<p className="text-sm text-fg-muted">{t("account.password.onlyPrimary")}</p>
 				) : account && !account.passwordSet ? (
-					<p className="text-sm text-neutral-500">{t("account.recovery.usesPasskeys")}</p>
+					<p className="text-sm text-fg-muted">{t("account.recovery.usesPasskeys")}</p>
 				) : (
 					<>
 						<div className="space-y-2">
@@ -81,7 +81,7 @@ export default function AccountPasswordPage() {
 								onChange={(event) => setPassword(event.target.value)}
 								placeholder={t("account.password.placeholder")}
 							/>
-							<p className="text-xs leading-5 text-neutral-500">
+							<p className="text-xs leading-5 text-fg-muted">
 								{t("account.password.hint")}
 							</p>
 						</div>
@@ -91,13 +91,13 @@ export default function AccountPasswordPage() {
 					</>
 				)}
 			</form>
-			{message && <p role="status" className="text-sm text-neutral-500">{message}</p>}
+			{message && <p role="status" className="text-sm text-fg-muted">{message}</p>}
 
 			{account?.editable && (
-				<div data-admin-panel className="space-y-3 rounded-3xl border border-neutral-100 bg-white p-6">
+				<div data-admin-panel className="space-y-3 border border-line-subtle p-6">
 					<div>
-						<h2 className="text-lg font-semibold text-neutral-900">{t("account.recovery.title")}</h2>
-						<p className="mt-1 text-sm text-neutral-500">{t("account.recovery.description")}</p>
+						<h2 className="text-lg font-semibold text-fg">{t("account.recovery.title")}</h2>
+						<p className="mt-1 text-sm text-fg-muted">{t("account.recovery.description")}</p>
 					</div>
 					<Button type="button" variant="outline" onClick={() => setRecoveryOpen(true)}>
 						<KeyRound className="h-4 w-4" />
@@ -159,7 +159,7 @@ export default function AccountPasswordPage() {
 						<DialogTitle>{t("account.recovery.createdTitle")}</DialogTitle>
 						<DialogDescription>{t("account.recovery.createdDescription")}</DialogDescription>
 					</DialogHeader>
-					<code className="block break-all rounded-xl bg-neutral-50 p-3 font-mono text-xs text-neutral-800">{recoveryLink}</code>
+					<code className="block break-all rounded-xl bg-surface-subtle p-3 font-mono text-xs text-fg">{recoveryLink}</code>
 					<div className="flex items-center gap-3">
 						<Button
 							type="button"

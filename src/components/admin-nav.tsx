@@ -12,8 +12,8 @@ import { useLanguage } from "./language-provider";
 import { SidebarFooter } from "./sidebar-footer";
 import { useMediaQuery } from "./sidebar-mobile-utils";
 
-const navLinkClass = "flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-fg-secondary transition-colors hover:bg-surface-muted hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
-const currentClass = "bg-accent-tint text-accent-strong hover:bg-accent-tint hover:text-accent-strong";
+const navLinkClass = "relative flex min-h-11 min-w-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm text-fg-secondary transition-colors duration-150 hover:bg-surface-muted hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus active:bg-surface-strong xl:min-h-9";
+const currentClass = "bg-surface-muted font-semibold text-fg before:absolute before:start-0 before:top-1/2 before:h-4 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-primary";
 
 type RouteLinkProps = {
 	href: string;
@@ -27,9 +27,9 @@ type RouteLinkProps = {
 function RouteLink({ href, labelKey, icon: Icon, selected, current, inDrawer }: RouteLinkProps) {
 	const { t } = useLanguage();
 	const link = (
-		<Link href={href} aria-current={current ? "page" : undefined} className={cn(navLinkClass, selected && currentClass)}>
-			{Icon && <Icon size={17} className={cn("shrink-0", Icon === ArrowLeft && "rtl:rotate-180")} aria-hidden="true" />}
-			<span className="min-w-0 break-words">{t(labelKey)}</span>
+		<Link href={href} aria-current={current ? "page" : selected ? "location" : undefined} className={cn(navLinkClass, selected && currentClass)}>
+			{Icon && <Icon size={16} className={cn("shrink-0", Icon === ArrowLeft && "rtl:rotate-180")} aria-hidden="true" />}
+			<span className="min-w-0 wrap-anywhere">{t(labelKey)}</span>
 		</Link>
 	);
 	return inDrawer ? <DialogClose asChild>{link}</DialogClose> : link;
@@ -49,7 +49,7 @@ function SectionLinks({ navigation, inDrawer }: { navigation: AdminNavigationSta
 		);
 	}
 	return navigation.activeGroup?.routes.map((route) => (
-		<RouteLink key={route.href} {...route} current={route.href === navigation.pathname} selected={route.href === navigation.activeSection?.href} inDrawer={inDrawer} />
+		<RouteLink key={route.href} {...route} icon={undefined} current={route.href === navigation.pathname} selected={route.href === navigation.activeSection?.href} inDrawer={inDrawer} />
 	));
 }
 
@@ -67,7 +67,7 @@ export function AdminNav({ navigation }: { navigation: AdminNavigationState }) {
 					<img src={iconUrl} alt="" width={28} height={28} className="shrink-0" />
 					<span className="truncate text-base font-semibold text-fg">{t("account.admin")}</span>
 				</Link>
-				<nav aria-label={t("admin.nav.sections")} className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-2">
+				<nav aria-label={t("admin.nav.sections")} className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-2 py-3">
 					{visibleGroups.map(({ id, labelKey, icon, routes }) => (
 						<RouteLink key={id} href={routes[0].href} labelKey={labelKey} icon={icon} selected={id === activeGroup?.id} current={!showSection && id === activeGroup?.id} />
 					))}
@@ -75,9 +75,9 @@ export function AdminNav({ navigation }: { navigation: AdminNavigationState }) {
 				<div className="border-t border-line pb-3"><SidebarFooter /></div>
 			</div>
 			{showSection && sectionLabel && (
-				<nav aria-label={t(sectionLabel)} className="flex w-56 min-w-0 flex-col border-e border-line bg-surface">
-					<div className="flex h-16 shrink-0 items-center border-b border-line px-4 text-sm font-semibold text-fg">{t(sectionLabel)}</div>
-					<div className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-2">
+				<nav aria-label={t(sectionLabel)} className="flex w-56 min-w-0 flex-col border-e border-line bg-surface-subtle">
+					<div className="flex h-16 shrink-0 items-center border-b border-line px-5 text-sm font-semibold text-fg">{t(sectionLabel)}</div>
+					<div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-2 py-3">
 						<SectionLinks navigation={navigation} />
 					</div>
 				</nav>
@@ -101,7 +101,7 @@ export function AdminMenu({ navigation }: { navigation: AdminNavigationState }) 
 					<Menu size={20} aria-hidden="true" />
 				</Button>
 			</DialogTrigger>
-			<DialogContent placement="start" aria-describedby={undefined} showCloseButton={false} className="safe-area flex flex-col">
+			<DialogContent placement="start" aria-describedby={undefined} showCloseButton={false} className="admin-menu-drawer safe-area flex flex-col">
 				<div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-3">
 					<DialogTitle className="px-2">{t("admin.nav.sections")}</DialogTitle>
 					<DialogClose asChild>
@@ -110,7 +110,7 @@ export function AdminMenu({ navigation }: { navigation: AdminNavigationState }) 
 						</Button>
 					</DialogClose>
 				</div>
-				<nav aria-label={t("admin.nav.sections")} className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-2">
+				<nav aria-label={t("admin.nav.sections")} className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-2 py-3">
 					{visibleGroups.map((group) => {
 						const { id, icon: Icon, labelKey, routes } = group;
 						const selected = id === activeGroup?.id;
@@ -119,14 +119,14 @@ export function AdminMenu({ navigation }: { navigation: AdminNavigationState }) 
 						}
 						return (
 							<details key={id} open={selected} className="group">
-								<summary className={cn(navLinkClass, "cursor-pointer list-none [&::-webkit-details-marker]:hidden", selected && "text-fg")}>
-									<Icon size={17} className="shrink-0" aria-hidden="true" />
-									<span className="min-w-0 flex-1">{t(selected && accountId ? "accountSettings.title" : labelKey)}</span>
+								<summary className={cn(navLinkClass, "cursor-pointer list-none [&::-webkit-details-marker]:hidden", selected && "font-semibold text-fg")}>
+									<Icon size={16} className="shrink-0" aria-hidden="true" />
+									<span className="min-w-0 flex-1 wrap-anywhere">{t(selected && accountId ? "accountSettings.title" : labelKey)}</span>
 									<ChevronDown size={15} className="shrink-0 group-open:rotate-180" aria-hidden="true" />
 								</summary>
-								<div className="ms-4 space-y-1 border-s border-line ps-2">
+								<div className="ms-5 space-y-0.5 border-s border-line ps-2">
 									{selected && accountId ? <SectionLinks navigation={navigation} inDrawer /> : routes.map((route) => (
-										<RouteLink key={route.href} {...route} selected={route.href === activeSection?.href} current={route.href === pathname} inDrawer />
+										<RouteLink key={route.href} {...route} icon={undefined} selected={route.href === activeSection?.href} current={route.href === pathname} inDrawer />
 									))}
 								</div>
 							</details>

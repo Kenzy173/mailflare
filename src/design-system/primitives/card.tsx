@@ -37,7 +37,7 @@ export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDiv
  * <CardTitle>Limits</CardTitle>
  */
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-	return <h3 className={cn("text-lg font-semibold leading-none", className)} {...props} />;
+	return <h3 data-ui="card-title" className={cn("text-lg font-semibold leading-none", className)} {...props} />;
 }
 
 /**

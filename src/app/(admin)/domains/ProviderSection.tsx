@@ -33,25 +33,25 @@ export default function ProviderSection<T extends string>({ title, hint, ok, val
 	}
 
 	return (
-		<section className="mt-3 rounded-xl bg-surface-subtle px-4 py-3 text-sm">
-			<div className="flex items-center justify-between gap-3">
-				<Button type="button" variant="ghost" aria-expanded={open} onClick={toggle} className="h-auto min-w-0 flex-1 justify-start gap-3 whitespace-normal p-0 text-left hover:bg-transparent">
+		<section className="rounded-lg border border-line-subtle bg-surface-subtle px-3 py-3 text-sm">
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				<Button type="button" variant="ghost" aria-expanded={open} onClick={toggle} className="h-auto min-h-11 min-w-0 flex-1 basis-40 justify-start gap-2.5 whitespace-normal p-0 text-start hover:bg-transparent">
 					{ok === null ? (
-						<span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-strong"><Minus className="h-4 w-4 text-fg-muted" /></span>
+						<span className="flex size-5 shrink-0 items-center justify-center"><Minus className="h-4 w-4 text-fg-muted" /></span>
 					) : ok ? (
-						<span title={t("domains.setUp")} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-600 text-white"><Check className="h-4 w-4" /></span>
+						<span title={t("domains.setUp")} className="flex size-5 shrink-0 items-center justify-center text-success"><Check className="h-4 w-4" /></span>
 					) : (
-						<span title={t("domains.needsSetup")} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-100"><AlertTriangle className="h-4 w-4 text-amber-600" /></span>
+						<span title={t("domains.needsSetup")} className="flex size-5 shrink-0 items-center justify-center"><AlertTriangle className="h-4 w-4 text-warning" /></span>
 					)}
 					{/* Same label column and type as the status cards below. */}
 					<span className="min-w-0 sm:w-56">
-						<span className="block font-medium text-neutral-900">{title}</span>
-						<span className="block text-xs font-normal text-neutral-500">{hint}</span>
+						<span className="block font-medium text-fg">{title}</span>
+						<span className="block text-xs font-normal text-fg-muted">{hint}</span>
 					</span>
 				</Button>
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
-						<Button type="button" variant="ghost" className="h-auto shrink-0 gap-1 p-0 text-sm font-semibold text-fg hover:bg-transparent" disabled={disabled} aria-label={`${title}: ${selectedTitle}`}>
+						<Button type="button" variant="ghost" className="ms-auto min-h-9 max-w-full gap-1 whitespace-normal px-2 py-1 text-sm font-medium text-fg-secondary" disabled={disabled} aria-label={`${title}: ${selectedTitle}`}>
 							{selectedTitle}
 							<ChevronDown className="h-4 w-4" />
 						</Button>
@@ -72,7 +72,7 @@ export default function ProviderSection<T extends string>({ title, hint, ok, val
 			</div>
 			{/* Hidden rather than unmounted: the setup inside reports the status shown above. */}
 			{selected && <div hidden={!open} className="mt-3 border-t border-line pt-3">{children}</div>}
-			{error && <p role="alert" className="mt-2 text-xs text-red-600">{error}</p>}
+			{error && <p role="alert" className="mt-2 text-xs text-danger">{error}</p>}
 			{open && cleanups.map((cleanup) => (
 				<div key={cleanup.title} className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs text-fg-muted">
 					<span>{t("domains.stillSetUp", { title: cleanup.title })}</span>

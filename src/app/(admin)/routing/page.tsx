@@ -1,13 +1,11 @@
 "use client";
 
-import { PageHeader } from "@/design-system";
+import { Label, PageHeader, Panel, Skeleton } from "@/design-system";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLanguage } from "@/components/language-provider";
 import { DomainRouting } from "@/components/settings/domain-routing/domain-routing";
 import { RoutingRuleSelect } from "@/components/settings/domain-routing/routing-rule-select";
-import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { fetchAdminRoutingDomains } from "./utils";
 
 export default function RoutingPage() {
@@ -21,26 +19,26 @@ export default function RoutingPage() {
 	const selectedDomain = availableDomains.find((domain) => domain.id === domainId) ?? availableDomains[0];
 
 	return (
-		<div className="space-y-8">
+		<div data-admin-form className="space-y-6">
 			<PageHeader title={t("routingAdmin.title")} description={t("routingAdmin.description")} />
 
-			<section className="space-y-4">
-				<div>
-					<h2 className="text-xl font-semibold text-neutral-900">{t("routingAdmin.domain")}</h2>
-					<p className="mt-1 text-sm text-neutral-500">{t("routingAdmin.chooseDomain")}</p>
-				</div>
-				<div data-admin-panel className="rounded-3xl bg-white p-6">
+			<Panel asChild padding="none" className="p-4 sm:p-5">
+				<section aria-label={t("routingAdmin.domain")}>
 					{domains.isLoading ? (
 						<Skeleton className="h-10 w-full" />
 					) : domains.isError ? (
-						<p role="alert" className="text-sm text-red-600">{domains.error.message}</p>
+						<p role="alert" className="text-sm text-danger">{domains.error.message}</p>
 					) : availableDomains.length === 0 ? (
-						<p className="text-sm text-neutral-500">{t("routingAdmin.addDomainFirst")}</p>
+						<p className="text-sm text-fg-muted">{t("routingAdmin.addDomainFirst")}</p>
 					) : (
-						<div className="grid gap-2">
+						<div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+							<div className="space-y-1">
 							<Label htmlFor="routing-domain">{t("routingAdmin.managedDomain")}</Label>
+								<p className="text-sm text-fg-muted">{t("routingAdmin.chooseDomain")}</p>
+							</div>
 							<RoutingRuleSelect
 								id="routing-domain"
+								containerClassName="w-full sm:w-56"
 								value={selectedDomain?.id ?? ""}
 								onChange={(event) => setDomainId(event.target.value)}
 							>
@@ -52,8 +50,8 @@ export default function RoutingPage() {
 							</RoutingRuleSelect>
 						</div>
 					)}
-				</div>
-			</section>
+				</section>
+			</Panel>
 
 			{selectedDomain && <DomainRouting key={selectedDomain.id} domain={selectedDomain} />}
 		</div>

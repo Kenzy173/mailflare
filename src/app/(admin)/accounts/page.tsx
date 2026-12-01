@@ -155,7 +155,7 @@ export default function AccountsPage() {
 			description={<>
 				{t("accounts.description")}
 				{seats && seats.limit !== null && (
-					<span className={seatsFull ? "mt-1 block text-amber-700" : "mt-1 block"}>
+					<span className={seatsFull ? "mt-1 block text-warning" : "mt-1 block"}>
 						{t("accounts.seatsUsed", { used: seats.used, limit: seats.limit })}
 						{seatsFull ? ` ${t("accounts.seatsFull")}` : ""}
 					</span>
@@ -167,8 +167,8 @@ export default function AccountsPage() {
 				</Button>
 			)}
 		/>
-		{message && !createOpen && <p role="alert" className="text-sm text-red-600">{message}</p>}
-		<div className="relative">{teamRequired && <LicenseRequiredOverlay required="Pro or Team"><div className="min-h-48 rounded-3xl bg-white" /></LicenseRequiredOverlay>}
+		{message && !createOpen && <p role="alert" className="text-sm text-danger">{message}</p>}
+		<div className="relative">{teamRequired && <LicenseRequiredOverlay required="Pro or Team"><div className="min-h-48 rounded-xl bg-surface" /></LicenseRequiredOverlay>}
 			<AccountsTable accounts={accounts} currentUserId={currentUser?.id} isPrimaryAdmin={!!currentUser?.isPrimaryAdmin} loading={loading} selected={selected} onSelectedChange={setSelected} onDeleteSelected={() => setDeleteOpen(true)} onRestore={restoreAccount} restoringId={restoringId} />
 		</div>
 		<DeleteAccountsDialog open={deleteOpen} onOpenChange={setDeleteOpen} accounts={accounts.filter((account) => selected.has(account.id))} candidates={accounts} onDeleted={async () => { setDeleteOpen(false); setSelected(new Set()); await loadAccounts(); }} />

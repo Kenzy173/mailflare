@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
-import { Button, PageHeader, Select } from "@/design-system";
+import { Button, Label, PageHeader, Select } from "@/design-system";
 import { cn } from "@/lib/utils";
 import { DmarcTab } from "./DmarcTab";
 import { MtaStsTab } from "./MtaStsTab";
@@ -36,29 +36,40 @@ export default function DeliverabilityPage() {
 
 	return <div className="space-y-6">
 		<PageHeader title={t("deliverability.title")} />
-		{error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-		{!domains && !error && <p className="text-sm text-neutral-500">{t("deliverability.loading")}</p>}
-		{domains?.length === 0 && <p className="text-sm text-neutral-500">{t("deliverability.noDomains")}</p>}
+		{error && <p role="alert" className="text-sm text-danger">{error}</p>}
+		{!domains && !error && <p className="text-sm text-fg-muted">{t("deliverability.loading")}</p>}
+		{domains?.length === 0 && <p className="text-sm text-fg-muted">{t("deliverability.noDomains")}</p>}
 		{domains && domains.length > 0 && <>
-			<div className="space-y-2">
-				<label htmlFor="deliverability-domain" className="block text-sm font-semibold text-neutral-900">{t("deliverability.domain")}</label>
+			<div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+				<Label htmlFor="deliverability-domain">{t("deliverability.domain")}</Label>
 				<Select id="deliverability-domain" value={domainId} containerClassName="w-full sm:w-64" className="h-10 text-sm" onChange={(event) => setDomainId(event.target.value)}>
 					{domains.map((domain) => <option key={domain.id} value={domain.id}>{domain.hostname}</option>)}
 				</Select>
 			</div>
-			<div role="tablist" aria-label={t("dmarc.tabs.label")} className="grid grid-cols-2 gap-x-2 gap-y-1 border-b border-line sm:flex sm:flex-wrap" onKeyDown={(event) => {
-				if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-				const next = TABS[(TABS.indexOf(tab) + (event.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
+			<div role="tablist" aria-label={t("dmarc.tabs.label")} className="flex min-w-0 gap-1 overflow-x-auto border-b border-line px-1 sm:gap-2" onKeyDown={(event) => {
+				const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+				const forward = rtl ? "ArrowLeft" : "ArrowRight";
+				const backward = rtl ? "ArrowRight" : "ArrowLeft";
+				const index = TABS.indexOf(tab);
+				const nextIndex = {
+					Home: 0,
+					End: TABS.length - 1,
+					[forward]: (index + 1) % TABS.length,
+					[backward]: (index + TABS.length - 1) % TABS.length,
+				}[event.key];
+				if (nextIndex === undefined) return;
+				event.preventDefault();
+				const next = TABS[nextIndex];
 				setTab(next);
 				document.getElementById(`deliverability-tab-${next}`)?.focus();
 			}}>
-				{TABS.map((id) => <Button key={id} id={`deliverability-tab-${id}`} type="button" role="tab" size="icon" variant="ghost" aria-selected={tab === id} aria-controls={`deliverability-panel-${id}`} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)} className={cn("min-h-10 min-w-0 whitespace-normal rounded-none border-b-2 px-2 py-2 text-center wrap-anywhere sm:px-3", tab === id ? "border-accent text-accent-strong" : "border-transparent text-fg-secondary hover:text-fg")}>{t(`dmarc.tab.${id}`)}</Button>)}
+				{TABS.map((id) => <Button key={id} id={`deliverability-tab-${id}`} type="button" role="tab" size="icon" variant="ghost" aria-selected={tab === id} aria-controls={`deliverability-panel-${id}`} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)} className={cn("min-h-11 shrink-0 rounded-none border-b-2 px-3 py-2 font-medium focus-visible:ring-inset", tab === id ? "border-accent text-fg" : "border-transparent text-fg-secondary hover:text-fg")}>{t(`dmarc.tab.${id}`)}</Button>)}
 			</div>
 			{tab === "reports" && domainId && <div role="tabpanel" id="deliverability-panel-reports" aria-labelledby="deliverability-tab-reports"><DmarcTab key={domainId} domainId={domainId} /></div>}
 			{tab === "tls" && domainId && <div role="tabpanel" id="deliverability-panel-tls" aria-labelledby="deliverability-tab-tls"><TlsTab key={domainId} domainId={domainId} /></div>}
 			{tab === "mtasts" && domainId && <div role="tabpanel" id="deliverability-panel-mtasts" aria-labelledby="deliverability-tab-mtasts"><MtaStsTab key={domainId} domainId={domainId} /></div>}
 			{tab === "suppressions" && domainId && <div role="tabpanel" id="deliverability-panel-suppressions" aria-labelledby="deliverability-tab-suppressions" className="space-y-6">
-				<p className="text-sm text-neutral-500">{t("deliverability.description")}</p>
+				<p className="text-sm text-fg-muted">{t("deliverability.description")}</p>
 				{settings && <SettingsPanel settings={settings} onChange={setSettings} />}
 				<SuppressionList key={domainId} domainId={domainId} />
 			</div>}

@@ -3,15 +3,13 @@ import { getServerTranslator } from "@/lib/i18n/server";
 import { getEnv } from "@/lib/cloudflare";
 import { selfHostedFeaturesEnabled } from "@/lib/licenses/service";
 import { Check, ExternalLink } from "@/components/icons";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
+import { Badge, Button, PageHeader,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/design-system";
 import { LicenseActivation } from "./license-activation";
 import { LICENSE_PLANS } from "./utils";
 
@@ -21,12 +19,7 @@ export default async function LicensesPage() {
   const t = await getServerTranslator();
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl md:text-3xl font-medium text-neutral-900">{t("licenses.title")}</h1>
-        <p className="mt-2 text-sm text-neutral-500">
-          {t("licenses.description")}
-        </p>
-      </div>
+      <PageHeader title={t("licenses.title")} description={t("licenses.description")} />
       <LicenseActivation>
       <div className="grid gap-4 md:grid-cols-2">
         {LICENSE_PLANS.map((plan) => {
@@ -34,11 +27,11 @@ export default async function LicensesPage() {
           return (
             <Card
               key={plan.name}
-              className="rounded-3xl border-0 bg-white p-6 flex flex-col"
+              className="flex flex-col p-6"
             >
               <CardHeader className="space-y-4 py-0">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-700">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-md bg-surface-muted text-fg-muted">
                     <Icon className="h-5 w-5" />
                   </span>
                 </div>
@@ -60,7 +53,7 @@ export default async function LicensesPage() {
                 {plan.featureKeys.map((feature) => (
                   <p
                     key={feature}
-                    className="flex gap-2 text-sm text-neutral-600"
+                    className="flex gap-2 text-sm text-fg-secondary"
                   >
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
                     {t(feature)}
