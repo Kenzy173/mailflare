@@ -24,7 +24,7 @@ export const durationSteps = ["duration-200", "duration-300"] as const;
 /** Stacking layers in use. Kept as stock classes so `cn()` can still override them. */
 export const zLayer = {
 	menu: "z-50",
-	toast: "z-[110]",
+	toast: "z-[160]",
 	menuRaised: "z-[130]",
 	menuTop: "z-[200]",
 	tooltip: "z-[100]",

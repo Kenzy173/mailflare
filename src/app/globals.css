@@ -68,6 +68,11 @@ body {
 	transition: opacity 200ms ease, translate 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* Feedback stays visible above a dialog while the dialog owns interaction. */
+body:has(.dialog-overlay) .toast-viewport [data-toast-card] {
+	pointer-events: none;
+}
+
 @starting-style {
 	[data-toast-card] {
 		opacity: 0;
