@@ -44,7 +44,7 @@ Use as `bg-*`, `text-*`, `border-*`, `divide-*`, `ring-*`, `outline-*`. Dark mod
 | Shadow | `sm`, `lg`, `xl`, `2xl` | `shadow-lg` |
 | Breakpoints | `sm`, `md`, `lg`, `max-md`, `max-sm`; phones are below 768px | `max-md:hidden` |
 | Motion | `duration-200`, `duration-300`; `easeEmphasized` | `transition-colors duration-200` |
-| Layers | `zLayer.menu`, `menuRaised`, `menuTop`, `tooltip`, `select`, `confirm` | `cn(zLayer.menu, "…")` |
+| Layers | `zLayer.menu`, `menuRaised`, `menuTop`, `tooltip`, `toast`, `select`, `confirm` | `cn(zLayer.menu, "…")` |
 
 On phones, `text-sm` is 16px with a 24px line height and `text-xs` is 14px with a 20px line height. Use `text-caption` (12px on phones) for compact metadata such as message timestamps.
 
@@ -185,6 +185,11 @@ Column resize handle. Props: `label`, `onResize(delta)`, `onResizeStart`, `onRes
 ```
 
 ## Patterns
+
+### Toast
+
+Use `toast.success(message)` or `toast.error(message)` from `react-hot-toast` for brief feedback. The root provider renders the stack.
+Use `ToastCard` inside `ToastStackItem` when the message has its own workflow, such as Undo or scheduled delivery. Use `ToastAction` and `ToastDismiss` for its controls.
 
 ### Panel
 White rounded container.

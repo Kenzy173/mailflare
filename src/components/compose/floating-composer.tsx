@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Loader2, MailPlus } from "@/components/icons";
+import { MailPlus } from "@/components/icons";
 import { usePathname, useRouter } from "next/navigation";
 import { ComposeForm } from "@/components/compose/compose-form";
 import { useCompose } from "@/components/compose/compose-context";
@@ -10,7 +10,8 @@ import type { ComposeNotice, ComposeNoticeAction } from "@/components/compose/co
 import { useSidebar } from "@/components/sidebar-state";
 import { useLanguage } from "@/components/language-provider";
 import { authFetch } from "@/lib/auth/client";
-import { cn } from "@/lib/utils";
+import { ToastAction, ToastCard } from "@/design-system";
+import { ToastStackItem } from "@/components/toast-stack";
 
 const STATUS_POLL_MS = 1000;
 
@@ -76,46 +77,31 @@ function ComposeNoticeToast({ notice }: { notice: ComposeNotice }) {
 		}
 	}
 
+	const actions = notice.actions.map((action) => (
+		<ToastAction key={action.label} onClick={() => void runAction(action)} disabled={pendingAction !== null}>
+			{action.label}
+		</ToastAction>
+	));
+
 	return (
-		<div
-			role={notice.tone === "error" ? "alert" : "status"}
-			aria-atomic="false"
-			className={cn(
-				"fixed z-[60] flex max-w-[calc(100vw-3rem)] items-center gap-4 rounded-lg px-4 py-3 text-sm font-medium text-white shadow-lg",
-				"inset-x-6 bottom-[max(5rem,calc(env(safe-area-inset-bottom,0px)+4.5rem))] md:bottom-6 md:[inset-inline-end:auto] md:[inset-inline-start:1.5rem]",
-				notice.tone === "error" ? "bg-red-600" : notice.tone === "loading" ? "bg-neutral-800" : "bg-green-600",
-			)}
-		>
-			{notice.tone === "loading" && <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />}
-			<span className="min-w-0 break-words">
-				{parts ? (
-					<>
-						{parts.before}
-						{parts.link && (
-							// The underline follows the text colour so it stays legible on
-							// both the success and the error toast, hover included.
-							<Link href={parts.link.href} className="underline decoration-current underline-offset-2 hover:decoration-current">
-								{parts.link.label}
-							</Link>
-						)}
-						{parts.after}
-						{/* The countdown changes every second; keep it out of the live region. */}
-						{ticker !== null && <span aria-live="off">{ticker}</span>}
-					</>
-				) : notice.message}
-			</span>
-			{notice.actions.map((action) => (
-				<button
-					key={action.label}
-					type="button"
-					onClick={() => void runAction(action)}
-					disabled={pendingAction !== null}
-					className="shrink-0 rounded-md bg-white/20 px-2.5 py-1 font-semibold hover:bg-white/30 disabled:cursor-wait disabled:opacity-60"
-				>
-					{action.label}
-				</button>
-			))}
-		</div>
+		<ToastStackItem>
+			<ToastCard tone={notice.tone} actions={actions.length > 0 && actions}>
+				<div role={notice.tone === "error" ? "alert" : "status"} aria-atomic="false">
+					{parts ? (
+						<>
+							{parts.before}
+							{parts.link && (
+								<Link href={parts.link.href} className="rounded-sm text-accent-strong underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-focus">
+									{parts.link.label}
+								</Link>
+							)}
+							{parts.after}
+							{ticker !== null && <span aria-live="off" className="tabular-nums">{ticker}</span>}
+						</>
+					) : notice.message}
+				</div>
+			</ToastCard>
+		</ToastStackItem>
 	);
 }
 

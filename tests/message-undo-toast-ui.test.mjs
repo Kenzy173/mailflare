@@ -31,11 +31,14 @@ await build({
 			import { act } from "react";
 			import { LanguageProvider } from "@/components/language-provider";
 			import { UndoToasts } from "@/components/messages/undo-toasts";
+			import { ToastStack } from "@/components/toast-stack";
+			import toast from "react-hot-toast";
 			import * as store from "@/lib/messages/actions/undo-store";
 			export { MessageActionRequestError } from "@/lib/messages/actions/client";
 			export { act };
 			export function showUndoToast(input) { return store.showUndoToast(input); }
-			export function resetStore() { store.resetUndoToastsForTests(); }
+			export function resetStore() { store.resetUndoToastsForTests(); toast.remove(); }
+			export function showStatus(message) { toast.success(message); }
 			export async function flush() {
 				await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
 			}
@@ -49,7 +52,7 @@ await build({
 				document.body.appendChild(container);
 				const root = createRoot(container);
 				await act(async () => {
-					root.render(createElement(LanguageProvider, { initialLocale: "en" }, createElement(UndoToasts)));
+					root.render(createElement(LanguageProvider, { initialLocale: "en" }, createElement(ToastStack, null, createElement(UndoToasts))));
 				});
 				return {
 					container,
@@ -205,23 +208,24 @@ test("live regions stay mounted while empty and applied actions announce politel
 	assert.ok(card.querySelector(`#${describedBy}`));
 });
 
-test("the stack anchors in the content column, clears the mobile compose button and is keyboard reachable", async (t) => {
+test("undo and ordinary status cards share a stack with keyboard-accessible controls", async (t) => {
 	const app = await mount(t);
-	await act(async () => show());
+	await act(async () => {
+		show();
+		ui.showStatus("Link copied");
+	});
 	await ui.flush();
 	const region = app.container.querySelector('[role="region"]');
 	assert.ok(region);
 	assert.equal(region.tabIndex, 0);
 	assert.equal(region.getAttribute("aria-label"), "Message action notifications");
-	const classes = region.className;
-	assert.match(classes, /z-30/);
-	assert.match(classes, /--sidebar-width/);
-	assert.match(classes, /bottom-\[max\(5rem/);
-	assert.match(classes, /env\(safe-area-inset-bottom/);
+	const stack = app.container.querySelector("[data-toast-stack]");
+	assert.ok(stack.contains(region));
+	assert.equal(stack.querySelectorAll("[data-toast-card]").length, 2);
+	assert.match(stack.textContent, /Link copied/);
 
 	const close = app.container.querySelector('button[aria-label="Dismiss"]');
-	assert.match(close.className, /h-6/);
-	assert.match(close.className, /w-6/);
+	assert.match(close.className, /max-md:size-11/);
 	assert.match(close.className, /focus-visible:ring-2/);
 });
 

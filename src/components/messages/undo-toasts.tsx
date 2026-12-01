@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLanguage } from "@/components/language-provider";
 import { Loader2 } from "@/components/icons";
+import { ToastAction, ToastCard, ToastDismiss } from "@/design-system";
+import { ToastStackItem } from "@/components/toast-stack";
 import { MessageActionRequestError, undoMessageAction } from "@/lib/messages/actions/client";
 import type {
 	MessageActionSkipped,
@@ -307,114 +309,94 @@ export function UndoToasts() {
 				{assertive && <span key={assertive.sequence}>{assertive.text}</span>}
 			</div>
 			{toasts.length > 0 && (
-				<section
-					role="region"
-					aria-label={t("undo.region")}
-					tabIndex={0}
-					data-undo-region
-					inert={interactionHeld}
-					aria-hidden={interactionHeld || undefined}
-					onFocusCapture={() => pauseUndoToasts("region")}
-					onBlurCapture={(event) => {
-						const next = event.relatedTarget;
-						if (!next || !event.currentTarget.contains(next as Node)) {
-							resumeUndoToasts("region");
-						}
-					}}
-					className={cn(
-						"pointer-events-none fixed z-30 flex max-h-[calc(100dvh-6rem)] w-[calc(100vw-3rem)] flex-col gap-2 overflow-y-auto overscroll-contain rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/60",
-						"inset-x-6 bottom-[max(5rem,calc(env(safe-area-inset-bottom,0px)+4.5rem))]",
-						"md:bottom-6 md:w-[min(24rem,calc(100vw-3rem))] md:[inset-inline-end:auto] md:[inset-inline-start:1.5rem]",
-					)}
-				>
-					{toasts.map((entry) => {
-						const label = actionLabel(t, entry.action);
-						const messageId = `undo-toast-${entry.id}-message`;
-						const failed = entry.status === "failed";
-						const partial = entry.status === "partial";
-						const undoing = entry.status === "undoing";
-						const retryable = failed && entry.failure?.retryable;
-						const primary = entry.status === "idle" || undoing || retryable;
-						const mainText = failed
-							? t("undo.failed")
-							: partial
-								? t("undo.partialRestored", {
-										restored: entry.restored ?? 0,
-										total: entry.records.length,
-									})
-								: appliedText(t, entry.action, entry.records.length, entry.skipped);
-						return (
-							<div
-								key={entry.id}
-								role="group"
-								aria-labelledby={messageId}
-								aria-busy={undoing || undefined}
-								data-undo-toast-id={entry.id}
-								onPointerEnter={() => pauseUndoToast(entry.id, "hover")}
-								onPointerLeave={() => resumeUndoToast(entry.id, "hover")}
-								className={cn(
-									"flex items-start gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white shadow-lg ring-1 ring-black/10 backdrop-blur-sm",
-									"pointer-events-auto focus-within:ring-2 focus-within:ring-white/80",
-									failed ? "bg-red-700" : partial ? "bg-amber-800" : "bg-neutral-900/95",
-									interactionHeld && "pointer-events-none",
-								)}
-							>
-								<div id={messageId} className="min-w-0 flex-1 py-0.5">
-									<p className="break-words">{mainText}</p>
+				<ToastStackItem>
+					<section
+						role="region"
+						aria-label={t("undo.region")}
+						tabIndex={0}
+						data-undo-region
+						inert={interactionHeld}
+						aria-hidden={interactionHeld || undefined}
+						onFocusCapture={() => pauseUndoToasts("region")}
+						onBlurCapture={(event) => {
+							const next = event.relatedTarget;
+							if (!next || !event.currentTarget.contains(next as Node)) {
+								resumeUndoToasts("region");
+							}
+						}}
+						className={cn("flex flex-col gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus", interactionHeld && "hidden")}
+					>
+						{toasts.map((entry) => {
+							const label = actionLabel(t, entry.action);
+							const messageId = `undo-toast-${entry.id}-message`;
+							const failed = entry.status === "failed";
+							const partial = entry.status === "partial";
+							const undoing = entry.status === "undoing";
+							const retryable = failed && entry.failure?.retryable;
+							const primary = entry.status === "idle" || undoing || retryable;
+							const mainText = failed
+								? t("undo.failed")
+								: partial
+									? t("undo.partialRestored", {
+											restored: entry.restored ?? 0,
+											total: entry.records.length,
+										})
+									: appliedText(t, entry.action, entry.records.length, entry.skipped);
+							return (
+								<ToastCard
+									key={entry.id}
+									role="group"
+									aria-labelledby={messageId}
+									aria-busy={undoing || undefined}
+									data-undo-toast-id={entry.id}
+									tone={failed ? "error" : partial ? "warn" : "success"}
+									inlineActions={primary}
+									onPointerEnter={() => pauseUndoToast(entry.id, "hover")}
+									onPointerLeave={() => resumeUndoToast(entry.id, "hover")}
+									actions={primary && (
+										<ToastAction
+											onClick={() => { if (!undoing) void undo(entry); }}
+											aria-disabled={undoing || undefined}
+											aria-describedby={messageId}
+											className={cn(undoing && "cursor-wait opacity-70")}
+										>
+											{undoing && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+											{undoing ? t("undo.undoing") : retryable ? t("undo.retry") : t("undo.button")}
+										</ToastAction>
+									)}
+									dismiss={undoing ? (
+										<ToastDismiss
+											label={t("undo.hidePending")}
+											title={t("undo.hidePending")}
+											onClick={() => hide(entry)}
+											aria-describedby={messageId}
+										/>
+									) : (
+										<ToastDismiss
+											label={t("undo.dismiss")}
+											onClick={() => dismiss(entry)}
+											data-undo-dismiss
+											aria-describedby={messageId}
+										/>
+									)}
+								>
+									<p id={messageId}>{mainText}</p>
 									{entry.context && !failed && !partial && (
-										<p className="mt-0.5 break-words text-xs font-normal text-white/80">{entry.context}</p>
+										<p className="mt-1 text-xs font-normal text-fg-muted">{entry.context}</p>
 									)}
 									{failed && entry.failure && (
-										<p className="mt-0.5 text-xs font-normal text-white/85">
+										<p className="mt-1 text-xs font-normal text-fg-muted">
 											{t(FAILURE_LABELS[entry.failure.kind])}
 										</p>
 									)}
 									{partial && (
-										<p className="mt-0.5 text-xs font-normal text-white/85">{label}</p>
+										<p className="mt-1 text-xs font-normal text-fg-muted">{label}</p>
 									)}
-								</div>
-								{primary && (
-									<button
-										type="button"
-										onClick={() => { if (!undoing) void undo(entry); }}
-										aria-disabled={undoing || undefined}
-										aria-describedby={messageId}
-										className={cn(
-											"inline-flex min-h-6 shrink-0 items-center gap-1.5 rounded-md bg-white/20 px-2.5 py-1 font-semibold hover:bg-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-900",
-											undoing && "cursor-wait opacity-70 hover:bg-white/20",
-										)}
-									>
-										{undoing && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-										{undoing ? t("undo.undoing") : retryable ? t("undo.retry") : t("undo.button")}
-									</button>
-								)}
-								{undoing ? (
-									<button
-										type="button"
-										onClick={() => hide(entry)}
-										aria-label={t("undo.hidePending")}
-										title={t("undo.hidePending")}
-										aria-describedby={messageId}
-										className="-m-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-base leading-none text-white/75 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-900"
-									>
-										<span aria-hidden="true">×</span>
-									</button>
-								) : (
-									<button
-										type="button"
-										onClick={() => dismiss(entry)}
-										data-undo-dismiss
-										aria-label={t("undo.dismiss")}
-										aria-describedby={messageId}
-										className="-m-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-base leading-none text-white/75 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-900"
-									>
-										<span aria-hidden="true">×</span>
-									</button>
-								)}
-							</div>
-						);
-					})}
-				</section>
+								</ToastCard>
+							);
+						})}
+					</section>
+				</ToastStackItem>
 			)}
 		</>
 	);

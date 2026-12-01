@@ -26,6 +26,7 @@ export { PageHeader, SectionHeading, PanelSection } from "./patterns/heading";
 export { IconButton } from "./patterns/icon-button";
 export { Panel } from "./patterns/panel";
 export { Toolbar, ToolbarButton, ToolbarDivider, ToolbarOverflow } from "./patterns/toolbar";
+export { ToastAction, ToastCard, ToastDismiss } from "./patterns/toast";
 export type { SelectProps } from "./primitives/select-types";
 export type { TooltipProps } from "./primitives/tooltip-types";
 export type { ConfirmOptions } from "./primitives/confirm-dialog-types";

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Loader2 } from "@/components/icons";
+import { ToastAction, ToastCard, ToastDismiss } from "@/design-system";
+import { ToastStackItem } from "@/components/toast-stack";
 import { useLanguage } from "@/components/language-provider";
 import { applyAlwaysForSender } from "@/lib/promotions/move-client";
 import { isToastPaused, remainingAfter } from "@/lib/promotions/move-utils";
@@ -67,50 +69,38 @@ function ToastBody({ toast, text }: { toast: PromotionToastEntry; text: string }
 	}
 
 	const always = toast.always;
-	const buttonClass = "inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-md bg-white/20 px-2.5 py-1 font-semibold hover:bg-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-900 max-md:min-h-11";
 	return (
-		<section
-			role="region"
-			aria-label={t("promotions.toast.region")}
-			tabIndex={0}
-			onPointerEnter={() => setHolds((current) => ({ ...current, hover: true }))}
-			onPointerLeave={() => setHolds((current) => ({ ...current, hover: false }))}
-			onFocusCapture={() => setHolds((current) => ({ ...current, focus: true }))}
-			onBlurCapture={(event) => {
-				const next = event.relatedTarget;
-				if (!next || !event.currentTarget.contains(next as Node)) setHolds((current) => ({ ...current, focus: false }));
-			}}
-			onKeyDown={(event) => {
-				if (event.key === "Escape") dismiss();
-			}}
-			className={cn(
-				"fixed z-30 flex w-[calc(100vw-3rem)] items-start gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white shadow-lg ring-1 ring-black/10 backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80",
-				"inset-x-6 bottom-[max(5rem,calc(env(safe-area-inset-bottom,0px)+4.5rem))]",
-				"md:bottom-6 md:w-[min(26rem,calc(100vw-3rem))] md:[inset-inline-end:auto] md:[inset-inline-start:1.5rem]",
-				toast.tone === "error" ? "bg-red-700" : toast.tone === "warn" ? "bg-amber-800" : "bg-neutral-900/95",
-			)}
-		>
-			<p className="min-w-0 flex-1 break-words py-0.5">{text}</p>
-			{always && (
-				<button
-					type="button"
-					aria-disabled={always.working || undefined}
-					aria-label={t(always.target === "inbox" ? "promotions.always.labelInbox" : "promotions.always.labelPromotions", { sender: always.senderAddress })}
-					onClick={() => { if (!always.working) void applyAlwaysForSender(toast.id, always); }}
-					className={cn(buttonClass, always.working && "cursor-wait opacity-70")}
-				>
-					{always.working && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-					<span className="max-w-48 truncate">{t("promotions.always.button", { sender: always.senderAddress })}</span>
-				</button>
-			)}
-			<button
-				type="button"
-				onClick={dismiss}
-				aria-label={t("promotions.toast.dismiss")}
-				className="-m-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-base leading-none text-white/75 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-900 max-md:h-11 max-md:w-11"
+		<ToastStackItem>
+			<ToastCard
+				role="region"
+				aria-label={t("promotions.toast.region")}
+				tone={toast.tone === "error" ? "error" : toast.tone === "warn" ? "warn" : "success"}
+				tabIndex={0}
+				onPointerEnter={() => setHolds((current) => ({ ...current, hover: true }))}
+				onPointerLeave={() => setHolds((current) => ({ ...current, hover: false }))}
+				onFocusCapture={() => setHolds((current) => ({ ...current, focus: true }))}
+				onBlurCapture={(event) => {
+					const next = event.relatedTarget;
+					if (!next || !event.currentTarget.contains(next as Node)) setHolds((current) => ({ ...current, focus: false }));
+				}}
+				onKeyDown={(event) => {
+					if (event.key === "Escape") dismiss();
+				}}
+				actions={always && (
+					<ToastAction
+						aria-disabled={always.working || undefined}
+						aria-label={t(always.target === "inbox" ? "promotions.always.labelInbox" : "promotions.always.labelPromotions", { sender: always.senderAddress })}
+						onClick={() => { if (!always.working) void applyAlwaysForSender(toast.id, always); }}
+						className={cn(always.working && "cursor-wait opacity-70")}
+					>
+						{always.working && <Loader2 className="size-4 shrink-0 motion-safe:animate-spin" aria-hidden="true" />}
+						<span className="min-w-0 wrap-anywhere">{t("promotions.always.button", { sender: always.senderAddress })}</span>
+					</ToastAction>
+				)}
+				dismiss={<ToastDismiss label={t("promotions.toast.dismiss")} onClick={dismiss} />}
 			>
-				<span aria-hidden="true">×</span>
-			</button>
-		</section>
+				{text}
+			</ToastCard>
+		</ToastStackItem>
 	);
 }

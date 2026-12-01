@@ -3,7 +3,6 @@
 import { PageHeader } from "@/design-system";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { Toaster } from "react-hot-toast";
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import { alertDialog, confirmDestructive } from "@/components/ui/confirm-dialog";
@@ -610,7 +609,6 @@ export default function DomainsPage() {
         onOpenChange={(open) => { if (!open) setLoginChange(null); }}
         onAuthorized={changeLoginEmail}
       />
-      <Toaster position="bottom-left" containerClassName="text-sm" />
     </div>
   );
 }

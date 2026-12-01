@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ConfirmDialogHost } from "@/components/ui/confirm-dialog";
+import toast from "react-hot-toast";
 import { createContext, useContext, useEffect, useState } from "react";
 import { clearMailboxClientState } from "@/components/mailbox-provider-utils";
 import { BrandingProvider } from "@/components/branding-provider";
@@ -15,6 +16,7 @@ import { clearMessageDetailCache } from "@/lib/messages/detail-cache";
 import { clearCurrentUserCache } from "@/hooks/use-current-user";
 import { AUTH_SESSION_CHANGED_EVENT } from "@/lib/auth/client";
 import type { AuthSessionChangedDetail } from "@/lib/auth/client-types";
+import { ToastStack } from "@/components/toast-stack";
 
 const SelfHostedFeaturesContext = createContext(false);
 
@@ -50,6 +52,7 @@ export function Providers({
 			clearMessageClientState();
 			clearMessageDetailCache();
 			clearCurrentUserCache();
+			toast.remove();
 			// The dashboard layout outlives an account switch, so its all-mailbox counts (the app badge) would keep the old account's number.
 			if ((event as CustomEvent<AuthSessionChangedDetail>).detail?.authenticated) {
 				window.dispatchEvent(new Event("mailflare:message-counts-changed"));
@@ -65,7 +68,7 @@ export function Providers({
 			<BrandingProvider initialBranding={initialBranding}>
 				<PwaServiceWorker />
 				<SelfHostedFeaturesContext.Provider value={selfHostedFeatures}>
-					{children}
+					<ToastStack>{children}</ToastStack>
 				</SelfHostedFeaturesContext.Provider>
 				<ThemeSync />
 				<ConfirmDialogHost />

@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import { CalendarDays, Check, ChevronDown, Clock, Clock1, MoreVerticalCircle01, Note, UserMultiple02, X } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { MessageActionMenu, MessageActionMenuItem } from "@/components/message-actions/action-menu";
-import { Button } from "@/components/ui/button";
+import { Button, ToastAction } from "@/design-system";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authFetch } from "@/lib/auth/client";
@@ -224,10 +224,10 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 		if (!intent.counter && intent.response === "declined") setEventId(null);
 		const actionWord = intent.counter ? t("invite.proposalSent") : actionLabel(intent.response);
 		const toastId = toast(() => (
-			<span className="flex items-center gap-2">
-				<span>{actionWord} —</span>
-				<button type="button" onClick={undoSend} className="font-semibold text-blue-700 hover:underline">{t("invite.undo")}</button>
-			</span>
+			<div className="flex flex-wrap items-center gap-x-2">
+				<span>{actionWord}</span>
+				<ToastAction onClick={undoSend}>{t("invite.undo")}</ToastAction>
+			</div>
 		), { duration: SEND_DELAY_MS });
 		pendingRef.current = { ...intent, prev, toastId };
 		writeStoredIntent(intent);
