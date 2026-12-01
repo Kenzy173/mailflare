@@ -1,13 +1,15 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/design-system";
 
 export default function DomainDnsSkeleton() {
 	return (
-		<div className="space-y-3 px-4 pb-4 pt-4 sm:px-5 sm:pb-5">
+		<div className="space-y-3">
 			<Skeleton className="h-4 w-28" />
-			<Skeleton className="h-3 w-96 max-w-full" />
-			<div className="space-y-2">
-				{Array.from({ length: 4 }, (_, index) => (
-					<Skeleton key={index} className="h-16 w-full rounded-xl" />
+			<div className="divide-y divide-line-subtle rounded-lg border border-line-subtle bg-surface">
+				{Array.from({ length: 3 }, (_, index) => (
+					<div key={index} className="space-y-2 p-3">
+						<Skeleton className="h-4 w-24" />
+						<Skeleton className="h-3 w-1/2" />
+					</div>
 				))}
 			</div>
 		</div>

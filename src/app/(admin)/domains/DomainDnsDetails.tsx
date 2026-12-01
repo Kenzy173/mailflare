@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLanguage } from "@/components/language-provider";
-import { Button, SectionHeading } from "@/design-system";
-import { dnsAuthDescriptions, domainSetupRecords, getDnsAuthItemClass } from "./utils";
+import { Alert, Button, SectionHeading } from "@/design-system";
+import { dnsAuthDescriptions, domainSetupRecords, getDnsAuthStatusLabel } from "./utils";
 import { ROW_GRID, StatusBadge, StatusRow } from "./status-row";
 import DnsRecordTable from "./DnsRecordTable";
 import { toDnsTableRecord } from "./dns-record-utils";
@@ -73,21 +73,25 @@ export default function DomainDnsDetails({
 		const item = audit[record];
 		const ok = item.status === "ok";
 		return (
-			<li key={record} className={`${ROW_GRID} ${getDnsAuthItemClass(item.status)}`}>
+			<li key={record} className={`${ROW_GRID} bg-surface`}>
 				<StatusBadge ok={ok} tone={item.status === "missing" ? "red" : "neutral"} />
 				<span className="min-w-0">
 					<span className="block font-medium text-fg">{t("domains.recordLabel", { label: item.label })}</span>
 					<span className="block text-xs text-fg-muted">{t(dnsAuthDescriptions[record])}</span>
 				</span>
-				{ok ? (
-					<span className="min-w-0 break-all text-fg-muted">{item.found.length > 0 ? item.found.join(", ") : item.name}</span>
-				) : byHand ? (
-					<span className="min-w-0 break-all text-fg-muted">{item.name}</span>
-				) : (
+				<div className="col-start-2 min-w-0 @2xl:col-start-auto">
+					<span className="block text-xs font-medium capitalize text-fg-secondary">{getDnsAuthStatusLabel(item.status, t)}</span>
+					{(ok || byHand) && (
+						<span className="block wrap-anywhere font-mono text-xs text-fg-muted">
+							{ok && item.found.length > 0 ? item.found.join(", ") : item.name}
+						</span>
+					)}
+				</div>
+				{!ok && !byHand && (
 					<Button
 						variant="outline"
 						size="sm"
-						className="shrink-0 bg-white"
+						className="col-start-2 min-h-11 justify-self-start @2xl:col-start-auto"
 						disabled={setupRecord === record}
 						title={t("domains.createRecord", { label: item.label })}
 						onClick={() => onSetup?.(record)}
@@ -132,12 +136,12 @@ export default function DomainDnsDetails({
 
 	return (
 		<SetupSnapshotContext.Provider value={dns.setup}>
-		<div className="min-w-0 space-y-4">
+		<div className="min-w-0 space-y-5">
 			{audit && (
 				<section>
 					<div className="flex flex-wrap items-start justify-between gap-3">
-						<SectionHeading title={t("domains.setupTitle")} description={t("domains.setupDescription")} className="[&_h2]:text-base" />
-						<Button variant="outline" size="sm" className="min-h-9" disabled={rechecking} onClick={() => void recheck()}>
+						<SectionHeading level={3} title={t("domains.setupTitle")} className="self-center" />
+						<Button variant="outline" size="sm" className="min-h-11" disabled={rechecking} onClick={() => void recheck()}>
 							{rechecking ? t("domains.checking") : t("domains.recheckDns")}
 						</Button>
 					</div>
@@ -150,9 +154,9 @@ export default function DomainDnsDetails({
 						</p>
 					)}
 					{manualRecords.length > 0 && (
-						<DnsRecordTable className="mt-2" rowClassName="bg-surface-subtle" hostname={domain.hostname} records={manualRecords} />
+						<DnsRecordTable className="mt-3" hostname={domain.hostname} records={manualRecords} />
 					)}
-					{setupMessage && <p role="alert" className="text-xs text-danger">{setupMessage}</p>}
+					{setupMessage && <Alert tone="danger" role="alert" className="mt-3 wrap-anywhere">{setupMessage}</Alert>}
 				</section>
 			)}
 			<ReceivingSetupSection

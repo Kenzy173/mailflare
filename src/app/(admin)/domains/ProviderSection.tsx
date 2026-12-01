@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { AlertTriangle, Check, ChevronDown, Minus } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { Button, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/design-system";
 import type { ProviderSectionProps } from "./types";
 import { readSectionOpen, writeSectionOpen } from "./utils";
+import { cn } from "@/lib/utils";
 
 /** One mail direction: a status header with a service dropdown, then the selected service's setup. */
 export default function ProviderSection<T extends string>({ title, hint, ok, value, options, disabled, onChange, cleanups, error, storageKey, children }: ProviderSectionProps<T>) {
 	const { t } = useLanguage();
+	const setupId = useId();
 	const selected = options.find((option) => option.id === value);
 	const selectedTitle = selected?.title ?? t("domains.notSelected");
 	const choices = [...options, { id: "none" as const, title: t("domains.notSelected"), description: "" }];
@@ -33,27 +35,30 @@ export default function ProviderSection<T extends string>({ title, hint, ok, val
 	}
 
 	return (
-		<section className="rounded-lg border border-line-subtle bg-surface-subtle px-3 py-3 text-sm">
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<Button type="button" variant="ghost" aria-expanded={open} onClick={toggle} className="h-auto min-h-11 min-w-0 flex-1 basis-40 justify-start gap-2.5 whitespace-normal p-0 text-start hover:bg-transparent">
+		<section className="min-w-0 border-t border-line pt-4 text-sm">
+			<div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+				<Button type="button" variant="ghost" aria-expanded={open} aria-controls={setupId} onClick={toggle} className="h-auto min-h-11 min-w-0 flex-1 basis-48 items-start justify-start gap-2 whitespace-normal px-2 py-2 text-start hover:bg-surface-muted">
 					{ok === null ? (
-						<span className="flex size-5 shrink-0 items-center justify-center"><Minus className="h-4 w-4 text-fg-muted" /></span>
+						<Minus className="mt-0.5 size-4 shrink-0 text-fg-muted" aria-hidden="true" />
 					) : ok ? (
-						<span title={t("domains.setUp")} className="flex size-5 shrink-0 items-center justify-center text-success"><Check className="h-4 w-4" /></span>
+						<Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
 					) : (
-						<span title={t("domains.needsSetup")} className="flex size-5 shrink-0 items-center justify-center"><AlertTriangle className="h-4 w-4 text-warning" /></span>
+						<AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
 					)}
-					{/* Same label column and type as the status cards below. */}
-					<span className="min-w-0 sm:w-56">
-						<span className="block font-medium text-fg">{title}</span>
+					<span className="min-w-0">
+						<span className="flex items-center gap-1.5 font-semibold text-fg">
+							{title}
+							<ChevronDown className={cn("size-4 shrink-0 text-fg-muted", open && "rotate-180")} aria-hidden="true" />
+						</span>
+						{ok !== null && <span className="sr-only">{t(ok ? "domains.setUp" : "domains.needsSetup")}</span>}
 						<span className="block text-xs font-normal text-fg-muted">{hint}</span>
 					</span>
 				</Button>
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
-						<Button type="button" variant="ghost" className="ms-auto min-h-9 max-w-full gap-1 whitespace-normal px-2 py-1 text-sm font-medium text-fg-secondary" disabled={disabled} aria-label={`${title}: ${selectedTitle}`}>
+						<Button type="button" variant="outline" size="sm" className="min-h-11 max-w-full gap-1.5 whitespace-normal text-sm text-fg-secondary" disabled={disabled} aria-label={`${title}: ${selectedTitle}`}>
 							{selectedTitle}
-							<ChevronDown className="h-4 w-4" />
+							<ChevronDown className="size-4 shrink-0" aria-hidden="true" />
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent className="max-w-80">
@@ -71,12 +76,12 @@ export default function ProviderSection<T extends string>({ title, hint, ok, val
 				</DropdownMenu>
 			</div>
 			{/* Hidden rather than unmounted: the setup inside reports the status shown above. */}
-			{selected && <div hidden={!open} className="mt-3 border-t border-line pt-3">{children}</div>}
+			<div id={setupId} hidden={!open || !selected} className="mt-3">{selected && children}</div>
 			{error && <p role="alert" className="mt-2 text-xs text-danger">{error}</p>}
 			{open && cleanups.map((cleanup) => (
 				<div key={cleanup.title} className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs text-fg-muted">
 					<span>{t("domains.stillSetUp", { title: cleanup.title })}</span>
-					<Button size="sm" variant="outline" className="bg-white" disabled={cleanup.busy || cleanup.disabled} onClick={cleanup.onClick}>
+					<Button size="sm" variant="outline" className="min-h-11" disabled={cleanup.busy || cleanup.disabled} onClick={cleanup.onClick}>
 						{cleanup.busy ? t("domains.removing") : t("domains.cleanUp")}
 					</Button>
 				</div>
